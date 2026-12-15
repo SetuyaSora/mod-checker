@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://setuyasora.github.io/mod-checker/sitemap.xml
