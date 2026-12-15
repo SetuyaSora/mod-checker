@@ -50,6 +50,8 @@ header{position:relative;overflow:hidden;color:#fff;padding:36px 0 32px;backgrou
 header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
 header h1{font-size:clamp(30px,5.4vw,50px)}
 header p{margin:8px 0 0;max-width:62ch;color:#f6eee2}
+header .ver{position:absolute;top:20px;right:16px;font:400 13px "DotGothic16",monospace;color:#f6eee2;background:#00000040;border-radius:4px;padding:2px 8px;text-decoration:none}
+header .ver:hover{background:#00000066}
 header .unoff{font-size:13px;margin-top:10px;display:inline-block;border:1px solid #f6eee266;border-radius:4px;padding:2px 8px}
 .foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--ln);font-size:13px;color:var(--mu)}.foot p{margin:0 0 8px}.foot b{color:var(--ink);font-weight:700}
 .blocks{width:clamp(96px,16vw,170px)}
@@ -57,7 +59,7 @@ header .unoff{font-size:13px;margin-top:10px;display:inline-block;border:1px sol
 @keyframes float{50%{transform:translateY(-4px)}}
 @media(max-width:560px){header .wrap{grid-template-columns:minmax(0,1fr)}.blocks{display:none}}
 </style>
-<header><div class="wrap">
+<header><a class="ver" id="ver" href="https://github.com/SetuyaSora/mod-checker/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="更新履歴を見る">v1.2.0</a><div class="wrap">
 <div><h1>Mod対応チェッカー</h1>
 <p>入れたいmodを並べて、MCバージョンとローダーを選ぶだけ。対応可否と前提modが一覧で分かる。データはModrinth API。</p><p class="unoff">非公式ツール（Mojang・Microsoft・Modrinthとは無関係）</p></div>
 <svg class="blocks" viewBox="0 0 48 40" shape-rendering="crispEdges" aria-hidden="true">
