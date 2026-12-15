@@ -396,7 +396,7 @@ const inCur=id=>S.mods.some(m=>m.id===id);
 function addMany(ms){let n=0;for(const m of ms)if(!inCur(m.id)){proj[m.id]=proj[m.id]||slim(m);S.mods.push(slim(m));n++}save();return n}
 function renderLists(){
  $('#ml').innerHTML=lists.map(l=>`<div class="lc${l.id==='fav'?' fav':''}"><div class="lh"><b>${l.id==='fav'?'★ ':''}${esc(l.name)}</b><small class="mu">${l.mods.length}件</small></div>
- <div class="chips">${l.mods.map(m=>`<button class="chip${inCur(m.id)?' in':''}" data-list="${esc(l.id)}" data-mod="${esc(m.id)}">${esc(m.title)}<small>${PR(m.pr)}</small></button>`).join('')||'<small class="mu">まだ空</small>'}</div>
+ <div class="chips">${l.mods.map(m=>`<button class="chip${inCur(m.id)||autoIds.includes(m.id)?' in':''}" data-list="${esc(l.id)}" data-mod="${esc(m.id)}">${esc(m.title)}<small>${PR(m.pr)}</small></button>`).join('')||'<small class="mu">まだ空</small>'}</div>
  <div class="row"><button class="pri" data-act="all" data-list="${esc(l.id)}"${l.mods.length?'':' disabled'}>全部追加</button><button data-act="rep" data-list="${esc(l.id)}"${l.mods.length?'':' disabled'}>置き換え</button><button data-act="upd" data-list="${esc(l.id)}">今の一覧で上書き</button><button data-act="exp" data-list="${esc(l.id)}"${l.mods.length?'':' disabled'}>書き出し</button>${l.id==='fav'?'':`<button data-act="del" data-list="${esc(l.id)}">削除</button>`}</div></div>`).join('')}
 const cleanMod=m=>slim({src:'modrinth',id:m.id,slug:typeof m.slug==='string'?m.slug:m.id,title:String(m.title||m.slug||m.id).slice(0,120),pr:m.pr,icon:typeof m.icon==='string'&&/^https:\/\/cdn\.modrinth\.com\//.test(m.icon)?m.icon:''});
 const sameMods=(a,b)=>a.length===b.length&&a.every(m=>b.some(x=>x.id===m.id&&(x.pr||3)===(m.pr||3)));
@@ -546,13 +546,15 @@ async function loadShared(){
 /* ===== イベント ===== */
 /* 検索結果は「今の一覧」から毎回描き直す（追加済み・外した後も正しく出る） */
 const SR={};
-function hitStatus(id){if(!inCur(id))return '';if(!vers[id]&&!err[id])return `<span class="hs ld">${PX}確認中</span>`;const r=eff(id,S.sel.mc);
+const isAuto=id=>!inCur(id)&&autoIds.includes(id);
+function hitStatus(id){if(isAuto(id)){const r=eff(id,S.sel.mc),by=[...(reqBy.get(id)||[])].map(nm).join(', ');return `<span class="hs ${r.v&&!r.bad?'ok':'ng'}">${r.v&&!r.bad?'✓':'✗'} 前提として自動で入っている（${esc(by)} の前提）</span>`}
+ if(!inCur(id))return '';if(!vers[id]&&!err[id])return `<span class="hs ld">${PX}確認中</span>`;const r=eff(id,S.sel.mc);
  return r.v&&!r.bad?`<span class="hs ok">✓ 追加済み・${esc(S.sel.mc)}で使える</span>`:`<span class="hs ng">✗ 追加済み・${esc(S.sel.mc)}では使えない</span>`}
 function renderHits(lid){const el=document.getElementById(lid),st=SR[lid];if(!el||!st)return;
  if(st.state==='loading'){el.innerHTML=`<li>${PX}検索中…</li>`;return}
  if(st.state==='error'){el.innerHTML=`<li>検索エラー: ${esc(st.err)}</li>`;return}
  if(!st.hits.length){el.innerHTML='<li>見つからなかった（CurseForge限定のmodかも）</li>';return}
- el.innerHTML=st.hits.map((h,k)=>{const a=inCur(h.id);return `<li class="${a?'added':''}">${h.icon?`<img class="ic" src="${esc(h.icon)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="ic"></span>'}<div><b>${esc(h.title)}</b><small>${esc(h.slug)} ・ ${Number(h.dl||0).toLocaleString()} DL</small>${hitStatus(h.id)}</div>${a?`<button data-hrm="${k}">外す</button>`:`<button class="pri" data-hit="${k}">追加</button>`}</li>`}).join('')}
+ el.innerHTML=st.hits.map((h,k)=>{const a=inCur(h.id),au=isAuto(h.id);return `<li class="${a||au?'added':''}">${h.icon?`<img class="ic" src="${esc(h.icon)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="ic"></span>'}<div><b>${esc(h.title)}</b><small>${esc(h.slug)} ・ ${Number(h.dl||0).toLocaleString()} DL</small>${hitStatus(h.id)}</div>${a?`<button data-hrm="${k}">外す</button>`:au?`<button data-hit="${k}" title="優先度を付けたり、前提じゃなくなっても残したりしたいとき">手動でも追加</button>`:`<button class="pri" data-hit="${k}">追加</button>`}</li>`}).join('')}
 function mountSearch(fid,qid,lid){
  document.getElementById(fid).addEventListener('submit',async e=>{e.preventDefault();const qv=document.getElementById(qid).value.trim();if(!qv)return;
   SR[lid]={state:'loading'};renderHits(lid);
