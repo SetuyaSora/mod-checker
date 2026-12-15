@@ -122,9 +122,16 @@ main{padding:22px 0 60px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row input{flex:1 1 200px}
 textarea{width:100%;min-height:96px;resize:vertical}
-#hits{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-#hits li{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:6px 8px}
-#hits li div{flex:1}
+.hits{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.hits li{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:6px 8px;transition:background .2s}
+.hits li div{flex:1}
+.hits li.added{background:var(--okb);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.hits small{display:block}
+.hs{display:inline-block;font-size:13px;font-weight:700;margin-top:2px}.hs.ok{color:var(--oki)}.hs.ng{color:var(--ngi)}.hs.ld{color:var(--mu);font-weight:400}
+.qadd{margin-bottom:6px}.qadd input{flex:1 1 220px}
+#qhits{margin:0 0 18px}#qhits:empty{display:none}
+.chead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+#msg.act{pointer-events:auto}#msg .undo{margin-left:12px;min-height:32px;padding:2px 12px;background:var(--ac);color:#10200a;border:0;font-weight:700}
 #hits b{display:block}
 img.ic{width:32px;height:32px;border-radius:6px;flex:none;background:var(--ln);object-fit:cover}
 </style>
@@ -135,7 +142,7 @@ img.ic{width:32px;height:32px;border-radius:6px;flex:none;background:var(--ln);o
 <div class="card">
 <h2>modを検索して追加</h2>
 <form class="row" id="sf"><input id="sq" placeholder="例: create, jei, mekanism" autocomplete="off"><button class="pri">検索</button></form>
-<ul id="hits"></ul>
+<ul class="hits" id="hits"></ul>
 </div>
 <div class="card">
 <h2>まとめて追加</h2>
@@ -259,7 +266,9 @@ select.pr[data-v="4"]{border-color:#d9a514}
 <p class="mu" style="margin:10px 0 0"><small>チップを押すとそのmodだけ追加。各行の☆でお気に入りに入る。読み込みは追加のみで、今あるリストは消えない（同じ名前は「(2)」付きで追加、お気に入りは合体）。</small></p>
 </section>
 <section class="st" data-tab="check" role="tabpanel">
-<h2 id="head">modを追加してね</h2>
+<form class="row qadd" id="qf"><input id="qq" placeholder="ここからもmodを検索して追加できる（例: create）" autocomplete="off" aria-label="modを検索"><button class="pri">検索</button></form>
+<ul class="hits" id="qhits"></ul>
+<div class="chead"><h2 id="head">modを追加してね</h2><button id="cclr" hidden>一覧を全部消す</button></div>
 <p class="mu" id="best"></p>
 <div class="list" id="list"></div>
 </section>
@@ -311,7 +320,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const enc=o=>encodeURIComponent(JSON.stringify(o));
-const msg=t=>{const m=$('#msg');m.textContent=t;m.classList.toggle('on',!!t);clearTimeout(msg.h);if(t)msg.h=setTimeout(()=>m.classList.remove('on'),4500)};
+const msg=(t,undo)=>{const m=$('#msg');m.textContent=t||'';if(undo){const b=document.createElement('button');b.className='undo';b.textContent='元に戻す';b.onclick=()=>{undo();m.classList.remove('on','act')};m.append(b)}m.classList.toggle('on',!!t);m.classList.toggle('act',!!undo);clearTimeout(msg.h);if(t)msg.h=setTimeout(()=>m.classList.remove('on','act'),undo?7000:4500)};
 
 /* ===== 通信：同時4本まで・残り回数を見て減速・429は待って再試行 ===== */
 let active=0;const q=[];let slowUntil=0;
@@ -492,6 +501,7 @@ function render(){renderLists();$('#c-lists').textContent=lists.length;
  if(autoIds.length)h+=`<p class="sec">前提mod（自動追加）</p>`+autoIds.map(i=>rowHTML(i,true)).join('');
  $('#list').innerHTML=man.length?h:'<button class="pri" data-go="add">modを追加する</button> <button data-go="lists">マイリストから入れる</button>';
  $('#c-check').textContent=man.length?`${okN}/${man.length}`:'';
+ $('#cclr').hidden=!man.length;for(const l in SR)renderHits(l);
  const cols=new Set();
  for(const i of man)for(const g of supp(i))if(g in order)cols.add(g);
  cols.add(mc);
@@ -534,12 +544,27 @@ async function loadShared(){
  msg(`${S.mods.length}件を読み込んだ`);return true}
 
 /* ===== イベント ===== */
-$('#sf').addEventListener('submit',async e=>{e.preventDefault();const qv=$('#sq').value.trim();if(!qv)return;
- $('#hits').innerHTML=`<li>${PX}検索中…</li>`;
- try{const hits=await SRC.modrinth.search(qv);
-  $('#hits').innerHTML=hits.length?hits.map((h,k)=>`<li>${h.icon?`<img class="ic" src="${esc(h.icon)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="ic"></span>'}<div><b>${esc(h.title)}</b><small>${esc(h.slug)} ・ ${Number(h.dl).toLocaleString()} DL</small></div><button data-hit="${k}">追加</button></li>`).join(''):'<li>見つからなかった（CurseForge限定のmodかも）</li>';
-  $('#hits').onclick=ev=>{const b=ev.target.closest('[data-hit]');if(!b)return;const h=hits[+b.dataset.hit];delete h.dl;addProject(h);b.textContent='追加済';b.disabled=true;refresh()};
- }catch(er){$('#hits').innerHTML=`<li>検索エラー: ${esc(er.message)}</li>`}});
+/* 検索結果は「今の一覧」から毎回描き直す（追加済み・外した後も正しく出る） */
+const SR={};
+function hitStatus(id){if(!inCur(id))return '';if(!vers[id]&&!err[id])return `<span class="hs ld">${PX}確認中</span>`;const r=eff(id,S.sel.mc);
+ return r.v&&!r.bad?`<span class="hs ok">✓ 追加済み・${esc(S.sel.mc)}で使える</span>`:`<span class="hs ng">✗ 追加済み・${esc(S.sel.mc)}では使えない</span>`}
+function renderHits(lid){const el=document.getElementById(lid),st=SR[lid];if(!el||!st)return;
+ if(st.state==='loading'){el.innerHTML=`<li>${PX}検索中…</li>`;return}
+ if(st.state==='error'){el.innerHTML=`<li>検索エラー: ${esc(st.err)}</li>`;return}
+ if(!st.hits.length){el.innerHTML='<li>見つからなかった（CurseForge限定のmodかも）</li>';return}
+ el.innerHTML=st.hits.map((h,k)=>{const a=inCur(h.id);return `<li class="${a?'added':''}">${h.icon?`<img class="ic" src="${esc(h.icon)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="ic"></span>'}<div><b>${esc(h.title)}</b><small>${esc(h.slug)} ・ ${Number(h.dl||0).toLocaleString()} DL</small>${hitStatus(h.id)}</div>${a?`<button data-hrm="${k}">外す</button>`:`<button class="pri" data-hit="${k}">追加</button>`}</li>`}).join('')}
+function mountSearch(fid,qid,lid){
+ document.getElementById(fid).addEventListener('submit',async e=>{e.preventDefault();const qv=document.getElementById(qid).value.trim();if(!qv)return;
+  SR[lid]={state:'loading'};renderHits(lid);
+  try{SR[lid]={state:'ok',hits:await SRC.modrinth.search(qv)}}catch(er){SR[lid]={state:'error',err:er.message}}renderHits(lid)});
+ document.getElementById(lid).addEventListener('click',ev=>{const st=SR[lid];if(!st||!st.hits)return;
+  const a=ev.target.closest('[data-hit]'),r=ev.target.closest('[data-hrm]');
+  if(a){const h=Object.assign({},st.hits[+a.dataset.hit]);delete h.dl;addProject(h);msg(`${h.title} を追加した`);refresh()}
+  else if(r){const h=st.hits[+r.dataset.hrm];removeMods([h.id],`${h.title} を外した`)}})}
+function removeMods(ids,label){const before=S.mods.slice();S.mods=S.mods.filter(m=>!ids.includes(m.id));save();refresh();
+ msg(label,()=>{S.mods=before;for(const m of before)proj[m.id]=proj[m.id]||m;save();refresh()})}
+mountSearch('sf','sq','hits');mountSearch('qf','qq','qhits');
+$('#cclr').addEventListener('click',()=>removeMods(S.mods.map(m=>m.id),`${S.mods.length}件を全部消した`));
 
 $('#bulkb').addEventListener('click',async()=>{
  const raw=$('#bulk').value.trim();
@@ -553,7 +578,7 @@ $('#bulkb').addEventListener('click',async()=>{
 $('#list').addEventListener('change',e=>{const t=e.target.closest('[data-pr]');if(!t)return;const m=S.mods.find(x=>x.id===t.dataset.pr);if(m){m.pr=PR(t.value);save();render()}});
 $('#list').addEventListener('click',e=>{const f=e.target.closest('[data-fav]');
  if(f){const id=f.dataset.fav,L=favL();if(isFav(id))L.mods=L.mods.filter(m=>m.id!==id);else L.mods.push(slim(proj[id]||{id,title:id,slug:id}));saveLists();render();return}
- const b=e.target.closest('[data-rm]');if(!b)return;S.mods=S.mods.filter(m=>m.id!==b.dataset.rm);save();refresh()});
+ const b=e.target.closest('[data-rm]');if(!b)return;removeMods([b.dataset.rm],`${nm(b.dataset.rm)} を外した`)});
 const setMc=g=>{S.sel.mc=g;save();refresh()};
 $('#mxw').addEventListener('click',e=>{const th=e.target.closest('[data-mc]');if(th)setMc(th.dataset.mc)});
 $('#mxw').addEventListener('keydown',e=>{const th=e.target.closest('[data-mc]');if(th&&e.key==='Enter')setMc(th.dataset.mc)});
@@ -567,7 +592,7 @@ $('#share').addEventListener('click',()=>copy(shareURL(),'共有リンクをコ�
 $('#keep').addEventListener('click',()=>{S.shared=false;save();history.replaceState(null,'',location.href.split('#')[0]);render();msg('自分の一覧として保存した')});
 $('#back').addEventListener('click',()=>{S.shared=false;S.mods=LS.get('mcc:mods',[]);for(const m of S.mods)proj[m.id]=m;history.replaceState(null,'',location.href.split('#')[0]);msg('');refresh()});
 $('#refresh').addEventListener('click',async()=>{if(busy)return;msg('Modrinthから再取得中…');for(const k of Object.keys(vers)){delete vers[k];LS.del('mcc:v2:'+k);LS.del('mcc:v:'+k)}for(const k of Object.keys(proj))if(proj[k].src!=='local')delete proj[k].up;await refresh();msg('再取得した')});
-$('#clr').addEventListener('click',()=>{const b=$('#clr');if(b.dataset.c){S.mods=[];save();b.textContent='全削除';delete b.dataset.c;refresh()}else{b.dataset.c=1;b.textContent='本当に消す？'}});
+$('#clr').addEventListener('click',()=>{if(S.mods.length)removeMods(S.mods.map(m=>m.id),`${S.mods.length}件を全部消した`)});
 
 $('#ml').addEventListener('click',e=>{
  const c=e.target.closest('[data-mod]');const L=lists.find(l=>l.id===(e.target.closest('[data-list]')||{}).dataset?.list);if(!L)return;
