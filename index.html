@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mod対応チェッカー</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%235fae3c' d='M1 1h14v5H1z'/%3E%3Cpath fill='%237a5332' d='M1 6h14v9H1z'/%3E%3Cpath fill='%2348902a' d='M1 6h3v2H1zm6 0h2v3H7zm5 0h3v2h-3z'/%3E%3Cpath fill='%23946a45' d='M3 10h2v2H3zm7 1h2v2h-2z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=DotGothic16&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ec,#17150f);--pn:light-dark(#fff,#211e16);--ink:light-dark(#1a1d18,#ece6d8);--mu:light-dark(#5d6558,#a69e8c);--oki:light-dark(#2f5a22,#b5d3a3);--ngi:light-dark(#7a2f22,#e8b4a8);--ln:light-dark(#ddd6c7,#3a352a);--ok:#3f8f2e;--okb:light-dark(#dcefd2,#23361b);--ng:#c2412d;--ngb:light-dark(#f7ddd6,#3a1e18);--ac:#5fae3c;--dirt:#7a5332}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DotGothic16",Archivo,"Noto Sans JP",sans-serif;font-weight:400;line-height:1.15;margin:0;letter-spacing:.02em}
+:root{--sh:light-dark(#c9c0ad,#0c0b08);--pri-sh:#3b7d22;--ease:cubic-bezier(.2,.8,.2,1)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:8px 14px;min-height:40px;transition:transform .15s var(--ease),border-color .15s,background .15s}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:hover{border-color:var(--ac)}
+button:active:not(:disabled){transform:scale(.96);transition-duration:.16s}
+button:disabled{opacity:.5;cursor:default}
+button.pri{background:var(--ac);border-color:var(--ac);color:#10200a;font-weight:700}
+button.pri:hover{background:#6cc046}
+input,select,textarea{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px light-dark(#5fae3c33,#5fae3c44);outline:none}
+/* ピクセル風ローダー：3つのブロックが跳ねる */
+.px{display:inline-flex;gap:3px;vertical-align:middle;margin-right:6px}
+.px i{width:7px;height:7px;background:var(--ac);animation:pxb 1.05s ease-out infinite}
+.px i:nth-child(2){background:#8b6b4a;animation-delay:.35s}.px i:nth-child(3){background:#7cb7e0;animation-delay:.7s}
+@keyframes pxb{0%,100%{opacity:.25}35%{opacity:1}}
+.skel{display:inline-block;height:10px;width:min(240px,60%);border-radius:3px;background:linear-gradient(90deg,var(--ln) 0 40%,light-dark(#ece6d8,#4a4436) 50%,var(--ln) 60%) 0 0/300% 100%;animation:sk 1.3s linear infinite;vertical-align:middle}
+@keyframes sk{to{background-position:-150% 0}}
+@keyframes tabin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rowin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:none;opacity:1}}
+@keyframes spin4{0%{transform:rotate(0)}25%{transform:rotate(90deg)}50%{transform:rotate(180deg)}75%{transform:rotate(270deg)}100%{transform:rotate(360deg)}}
+input,select,textarea{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:16px;min-height:40px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+small,.mu{color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;overflow:hidden;color:#fff;padding:36px 0 32px;background:linear-gradient(180deg,#5fae3c 0 14px,#6e4a2c 14px)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+header h1{font-size:clamp(30px,5.4vw,50px)}
+header p{margin:8px 0 0;max-width:62ch;color:#f6eee2}
+header .unoff{font-size:13px;margin-top:10px;display:inline-block;border:1px solid #f6eee266;border-radius:4px;padding:2px 8px}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--ln);font-size:13px;color:var(--mu)}.foot p{margin:0 0 8px}.foot b{color:var(--ink);font-weight:700}
+.blocks{width:clamp(96px,16vw,170px)}
+.blocks g{animation:float 4s ease-in-out infinite}.blocks g:nth-child(2){animation-delay:-1.3s}.blocks g:nth-child(3){animation-delay:-2.6s}
+@keyframes float{50%{transform:translateY(-4px)}}
+@media(max-width:560px){header .wrap{grid-template-columns:minmax(0,1fr)}.blocks{display:none}}
+</style>
+<header><div class="wrap">
+<div><h1>Mod対応チェッカー</h1>
+<p>入れたいmodを並べて、MCバージョンとローダーを選ぶだけ。対応可否と前提modが一覧で分かる。データはModrinth API。</p><p class="unoff">非公式ツール（Mojang・Microsoft・Modrinthとは無関係）</p></div>
+<svg class="blocks" viewBox="0 0 48 40" shape-rendering="crispEdges" aria-hidden="true">
+<g><path fill="#6cc046" d="M2 18h14v4H2z"/><path fill="#8b6b4a" d="M2 22h14v12H2z"/><path fill="#4f9a31" d="M2 22h3v2H2zm6 0h2v3H8zm5 0h3v2h-3z"/><path fill="#a07a52" d="M4 27h2v2H4zm7 2h2v2h-2z"/></g>
+<g><path fill="#9aa3a8" d="M18 8h14v14H18z"/><path fill="#7d868b" d="M20 10h3v2h-3zm6 3h4v2h-4zm-5 5h3v2h-3z"/><path fill="#7cb7e0" d="M27 17h3v3h-3z"/></g>
+<g><path fill="#c8a061" d="M32 20h14v14H32z"/><path fill="#a98546" d="M32 24h14v2H32zm0 5h14v2H32z"/><path fill="#7a5a2c" d="M35 20h2v14h-2zm6 0h2v14h-2z"/></g>
+</svg>
+</div></header>
+
+<style>
+.bar{overflow-x:clip;position:sticky;top:0;z-index:5;background:var(--pn);border-bottom:1px solid var(--ln)}
+.bar::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;width:30%;background:var(--ac);opacity:0;transition:opacity .3s;animation:belt 1.2s ease-in-out infinite}
+.bar.busy::after{opacity:1}
+@keyframes belt{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+#sum .px{margin:0 4px 0 8px}
+.opts>div{display:flex;flex-wrap:wrap;gap:10px 18px}
+.opts summary{cursor:pointer;list-style:none;border:1px solid var(--ln);border-radius:8px;padding:6px 12px;min-height:40px;display:flex;align-items:center}
+.opts summary::after{content:"▾";margin-left:6px}
+.opts[open] summary{border-color:var(--ac)}
+@media(min-width:760px){.opts summary{display:none}}
+@media(max-width:759px){.opts[open]>div{position:absolute;left:16px;right:16px;margin-top:6px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;box-shadow:0 8px 24px #0000002e;z-index:6;flex-direction:column}}
+.bar .tabs.wrap{flex-wrap:nowrap}.tabs button{flex:none}
+@media(max-width:600px){.bar .wrap{gap:8px 10px;padding-block:8px}.bar .seg button{padding:6px 10px}.tabs button{padding:6px 10px;font-size:15px}}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:10px}
+.bar label{display:flex;gap:6px;align-items:center}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ac);color:#10200a;font-weight:700}
+#sum{margin-left:auto;font-weight:700}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-top:0!important;padding-bottom:0!important}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;min-height:44px;white-space:nowrap;color:var(--mu);font-weight:700}
+.tabs button{box-shadow:none;transition:color .15s,border-color .25s}
+.tabs button:active{transform:none}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--ac);color:var(--ink)}
+.tabs button{font-family:"DotGothic16","Noto Sans JP",sans-serif;font-weight:400;font-size:16px}
+[data-tab]:not([hidden]){animation:tabin .28s var(--ease)}
+.cn{font:500 12px Archivo;background:var(--ln);border-radius:99px;padding:1px 7px;color:var(--ink)}
+.cn:empty{display:none}
+#msg{position:fixed;left:50%;bottom:16px;transform:translate(-50%,14px);transition:opacity .2s,transform .25s var(--ease)!important;box-shadow:0 8px 24px #0000002e;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(92vw,620px);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+#msg.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="bar"><div class="wrap">
+<label>MC <select id="mc"></select></label>
+<div class="seg" role="group" aria-label="ローダー">
+<button data-l="forge">Forge</button><button data-l="neoforge">NeoForge</button><button data-l="both">どちらでも</button>
+</div>
+<details class="opts" id="opts"><summary>オプション</summary><div>
+<label><input type="checkbox" id="nf"> 1.20.1のNeoForgeはForge版も可</label>
+<label><input type="checkbox" id="beta"> beta/alphaも許可</label></div></details>
+<span id="sum"></span>
+</div><nav class="wrap tabs" role="tablist" aria-label="表示切り替え">
+<button role="tab" data-t="check">チェック <span class="cn" id="c-check"></span></button><button role="tab" data-t="table">対応表</button><button role="tab" data-t="add">追加</button><button role="tab" data-t="out">出力</button><button role="tab" data-t="lists">マイリスト <span class="cn" id="c-lists"></span></button>
+</nav></div>
+
+<style>
+main{padding:22px 0 60px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:22px}
+@media(max-width:760px){.add{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px}
+.card h2{font-size:18px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1 1 200px}
+textarea{width:100%;min-height:96px;resize:vertical}
+#hits{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+#hits li{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:6px 8px}
+#hits li div{flex:1}
+#hits b{display:block}
+img.ic{width:32px;height:32px;border-radius:6px;flex:none;background:var(--ln);object-fit:cover}
+</style>
+<main><div class="wrap">
+<div id="shb" class="card" hidden style="margin-bottom:16px;border-color:var(--ac)">共有リンクの一覧を表示中（まだ保存されていない）。 <button class="pri" id="keep">自分の一覧として保存</button> <button id="back">自分の一覧に戻る</button></div>
+
+<section class="add" data-tab="add" role="tabpanel" hidden>
+<div class="card">
+<h2>modを検索して追加</h2>
+<form class="row" id="sf"><input id="sq" placeholder="例: create, jei, mekanism" autocomplete="off"><button class="pri">検索</button></form>
+<ul id="hits"></ul>
+</div>
+<div class="card">
+<h2>まとめて追加</h2>
+<textarea id="bulk" placeholder="1行に1つ、またはカンマ区切り。後ろに数字で優先度(1〜5)&#10;例: create 5, ars-nouveau 4, jei 3&#10;slug / ModrinthのURL / mod名&#10;create&#10;https://modrinth.com/mod/jei&#10;Mekanism"></textarea>
+<div class="row" style="margin-top:8px"><button class="pri" id="bulkb">追加</button><button id="share">共有リンク</button><button id="exp">一覧をコピー</button><button id="refresh">再取得</button><button id="clr">全削除</button></div>
+
+</div>
+<style>
+.scan{grid-column:1/-1}
+.drop{border:2px dashed var(--ln);border-radius:10px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drop.over{border-color:var(--ac);background:var(--okb)}
+.sres{margin-top:12px;display:grid;gap:10px}
+.sinfo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.sinfo b{font-size:16px}
+.slist{max-height:420px;overflow:auto;border:1px solid var(--ln);border-radius:8px}
+.si{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--ln)}
+.si:last-child{border-bottom:0}
+.si input{width:20px;height:20px;min-height:0}
+.si small{display:block;color:var(--mu);overflow-wrap:anywhere}
+.si.off{opacity:.55}
+.si.flash{animation:fl 1.2s}
+@keyframes fl{from{background:var(--okb)}to{background:transparent}}
+.sdest{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sdest select,.sdest input{min-height:40px}
+.bar2{height:10px;background:var(--ln);border-radius:5px;overflow:hidden}.bar2 i{display:block;height:100%;width:0;background:var(--ac);border-radius:5px;transition:width .2s ease-out}
+</style>
+<div class="card scan">
+<h2>modsフォルダから読み込み</h2>
+<div class="drop" id="drop">
+<label class="fbtn pri" tabindex="0" style="background:var(--ac);border-color:var(--ac);color:#10200a;font-weight:700;min-height:40px">modsフォルダを選ぶ<input type="file" id="dirin" webkitdirectory multiple hidden></label>
+<label class="fbtn" tabindex="0" style="min-height:40px">jarファイルを選ぶ<input type="file" id="jarin" accept=".jar" multiple hidden></label>
+<span class="mu">またはここにフォルダ・jarをドロップ</span>
+</div>
+<p class="mu" style="margin:8px 0 0"><small>jarはブラウザの中で読むだけでアップロードしない。Modrinthに送るのは各ファイルのハッシュ値だけ。</small></p>
+<div id="sres" class="sres" hidden></div>
+</div>
+</section>
+
+<style>
+.st h2{font-size:clamp(22px,3vw,30px);margin-bottom:4px}
+.list{display:grid;gap:6px;margin:12px 0 28px}
+.ic.ph{display:grid;place-items:center;font:400 16px "DotGothic16",monospace;color:#fff;background:hsl(var(--h,100) 35% 38%)}
+@media(max-width:600px){.list .it{grid-template-columns:24px minmax(0,1fr);row-gap:8px}.list .it .ic{display:none}.list .it>div{grid-column:2}.list .it .acts{justify-content:flex-start;flex-wrap:wrap}.list .it .tag{margin:2px 4px 0 0}}
+.it.new{animation:rowin .38s ease-out both;animation-delay:calc(min(var(--i,0),12)*70ms)}
+.it.chg .mk{animation:pop .45s var(--ease)}
+.it{transition:background .3s,border-color .3s;display:grid;grid-template-columns:28px 32px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
+.it.ok{border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:var(--okb)}
+.it.ok .sub{color:var(--oki)}.it.ng .sub{color:var(--ngi)}
+.it.ng{border-color:color-mix(in srgb,var(--ng) 35%,transparent);background:var(--ngb)}
+.it.ld{opacity:.6}
+.mk{font:400 22px "DotGothic16",Archivo,monospace;text-align:center;display:inline-block}
+.mk.wait{width:12px;height:12px;background:var(--ac);margin:auto;animation:spin4 1s steps(1) infinite}
+.ok .mk{color:var(--ok)}.ng .mk{color:var(--ng)}
+.it a{color:inherit;font-weight:700;text-decoration:none}
+.it a:hover{text-decoration:underline}
+.sub{font-size:13px;color:var(--mu)}
+select.pr{min-height:36px;padding:4px 6px;font-size:14px;font-weight:700}
+select.pr[data-v="5"]{border-color:var(--ng);color:var(--ng)}
+select.pr[data-v="4"]{border-color:#d9a514}
+.chip small{opacity:.7;margin-left:4px}
+.io{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.io button,.fbtn{min-height:36px;padding:4px 12px;font-size:14px}
+.fbtn{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--ln);background:var(--pn);border-radius:8px}
+.fbtn:hover{border-color:var(--ac)}
+.impbox{border:1px dashed var(--ac);border-radius:10px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
+.tag{white-space:nowrap;display:inline-block;font-size:13px;border-radius:4px;padding:0 6px;margin-left:6px;background:var(--ln);color:var(--ink);font-weight:500}
+.tag.dep{background:#d9a514;color:#231a00}
+.tag.warn{background:var(--ng);color:#fff}
+.tag.side{background:light-dark(#dbe7f5,#1f2d3d)}
+.tag.old{background:light-dark(#efe1c8,#3d3220)}
+.tag.up{background:var(--ac);color:#10200a;text-decoration:none}
+.x{min-height:36px;padding:4px 10px}
+.acts{display:flex;gap:6px}
+.star{font-size:18px;line-height:1;color:#d9a514}
+.sec{font-weight:700;margin:18px 0 0}
+</style>
+<style>
+.lists{margin-bottom:22px}
+.lists .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.lists .top h2{font-size:18px;margin-right:auto}
+.ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.lc{border:1px solid var(--ln);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.lc.fav{border-color:#d9a514}
+.lh{display:flex;gap:8px;align-items:baseline}
+.lh b{font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:32px;padding:3px 10px;border-radius:99px;font-size:13px}
+.chip.in{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.chip.in::before{content:"✓ "}
+.lc .row button{min-height:36px;padding:4px 12px;font-size:14px}
+</style>
+<style>
+.out h2{font-size:20px;margin-bottom:6px}
+.out .row{align-items:center;margin:10px 0}
+.out td,.out th{white-space:normal;text-align:left}
+.out table{width:100%}
+.out a{color:inherit}
+</style>
+<section class="card out" data-tab="out" role="tabpanel" hidden>
+<h2>出力（ダウンロード・modpack）</h2>
+<p class="mu" id="oinfo"></p>
+<div class="row"><span>対象</span><div class="seg" id="oside" role="group" aria-label="対象"><button data-s="all">すべて</button><button data-s="client">クライアント用</button><button data-s="server">サーバー用</button></div></div>
+<div class="row"><input id="oname" placeholder="パック名" value="My Pack" style="flex:1 1 160px"><span id="oll"></span><input id="olv" placeholder="ローダーのバージョン 例: 47.4.0" style="flex:1 1 200px"></div>
+<div class="row"><button class="pri" id="omr">.mrpackを保存</button><button id="olinks">ダウンロードリンクをコピー</button></div>
+<p class="mu"><small>.mrpackはPrism LauncherやModrinth Appで読み込める。ローダーのバージョンはForge/NeoForgeの公式サイトで確認して入れてね。</small></p>
+<div class="scroll"><table class="stack" id="otab"></table></div>
+<div id="oskip"></div>
+</section>
+<section class="lists" data-tab="lists" role="tabpanel" hidden>
+<div class="top"><h2>マイリスト</h2>
+<input id="ln" placeholder="新しいリスト名（例: 工業系いつもの）" style="flex:1 1 220px"><button id="lnew">今の一覧を保存</button></div>
+<div class="io">
+<span class="mu">書き出し</span><button id="lexpf">ファイル(.json)</button><button id="lexpt">テキストをコピー</button>
+<span class="mu">読み込み</span><label class="fbtn" tabindex="0">ファイルを選ぶ<input type="file" id="limpf" accept=".json,.txt,application/json,text/plain" hidden></label><button id="limpt">テキストを貼る</button>
+</div>
+<div id="impbox" hidden class="impbox">
+<textarea id="imptxt" placeholder="書き出したJSONを貼る。&#10;または mod の行を貼ると新しいリストになる（例: create 5, jei 3）"></textarea>
+<div class="row"><input id="impname" placeholder="modの行を貼ったときのリスト名" style="flex:1 1 200px"><button class="pri" id="impgo">読み込む</button><button id="impcancel">閉じる</button></div>
+</div>
+<div class="ml" id="ml"></div>
+<p class="mu" style="margin:10px 0 0"><small>チップを押すとそのmodだけ追加。各行の☆でお気に入りに入る。読み込みは追加のみで、今あるリストは消えない（同じ名前は「(2)」付きで追加、お気に入りは合体）。</small></p>
+</section>
+<section class="st" data-tab="check" role="tabpanel">
+<h2 id="head">modを追加してね</h2>
+<p class="mu" id="best"></p>
+<div class="list" id="list"></div>
+</section>
+
+<style>
+.mx h2{font-size:20px;margin-bottom:6px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;background:var(--pn);border:1px solid var(--ln);border-radius:10px}
+th,td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--ln);white-space:nowrap}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--pn);text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis;z-index:1}
+thead th{cursor:pointer;font-family:Archivo;font-weight:500}
+thead th.sel,td.sel{outline:2px solid var(--ac);outline-offset:-2px}
+th .n{display:block;font-weight:800;font-size:14px}
+th.top .n{color:var(--ac)}
+td.y{background:var(--okb);color:var(--ok);font-weight:800}
+td.n{color:var(--mu)}
+td.w{background:light-dark(#f6e7c2,#3a3018);color:#b07800;font-weight:800}
+tr.dp td:first-child{color:var(--mu)}
+tbody tr:hover td{filter:brightness(1.06)}tbody tr:hover td:first-child{color:var(--ac)}
+th .n{font-family:"DotGothic16",Archivo,monospace}
+</style>
+<section class="mx" data-tab="table" role="tabpanel" hidden>
+<h2>バージョン別の対応表</h2>
+<p class="mu">列の見出しをクリックするとそのバージョンを選べる。数字は優先度スコア（×は必須modが欠ける）。「!」はmodはあるけど前提modが非対応で動かないもの。</p>
+<div class="scroll" id="mxw"></div>
+<style>
+.cmp{margin-top:26px}.cmp h2{font-size:20px;margin-bottom:8px}
+.cmp .row{align-items:center}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.cg>div{border:1px solid var(--ln);border-radius:10px;padding:10px;background:var(--pn)}
+.cg h3{margin:0 0 6px;font-size:15px}
+.cg .lose{background:var(--ngb);border-color:color-mix(in srgb,var(--ng) 35%,transparent)}.cg .gain{background:var(--okb);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}.cg .lose h3{color:var(--ngi)}.cg .gain h3{color:var(--oki)}
+.cg ul{margin:0;padding-left:18px}
+</style>
+<div class="cmp"><h2>バージョン移行の比較</h2>
+<div class="row"><select id="ca" aria-label="今のバージョン"></select><span>→</span><select id="cb" aria-label="移行先"></select></div>
+<div id="cres"></div></div>
+<p class="mu" style="margin-top:18px"><small>Modrinthに無いmod（CurseForge限定など）は検索に出ません。前提modは選択中のバージョンで使われるmodファイルの「required」依存から自動で辿っています。取得結果はブラウザに12時間キャッシュ。</small></p>
+</section>
+<footer class="foot"><p><b>NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</b><br>Minecraft公式のサービスではありません。Mojang・Microsoftの承認を受けておらず、関係もありません。</p>
+<p>データ提供: <a href="https://modrinth.com" target="_blank" rel="noopener">Modrinth</a>（公開API）。Modrinthの公式ツールでもありません。</p></footer>
+</div></main>
+<p id="msg" role="status" aria-live="polite"></p>
+
+<script>
+{
+/* ===== 基本 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const enc=o=>encodeURIComponent(JSON.stringify(o));
+const msg=t=>{const m=$('#msg');m.textContent=t;m.classList.toggle('on',!!t);clearTimeout(msg.h);if(t)msg.h=setTimeout(()=>m.classList.remove('on'),4500)};
+
+/* ===== 通信：同時4本まで・残り回数を見て減速・429は待って再試行 ===== */
+let active=0;const q=[];let slowUntil=0;
+const pump=()=>{while(active<4&&q.length){active++;setBusy();q.shift()().finally(()=>{active--;setBusy();pump()})}};
+const PX='<span class="px" aria-hidden="true"><i></i><i></i><i></i></span>';
+function setBusy(){const b=document.querySelector('.bar');if(b)b.classList.toggle('busy',active>0||q.length>0)}
+const lim=fn=>new Promise((res,rej)=>{q.push(()=>fn().then(res,rej));pump()});
+async function j(url,opt){
+ for(let a=0;;a++){
+  const w=slowUntil-Date.now();if(w>0)await sleep(w);
+  const r=await lim(()=>fetch(url,opt));
+  const remH=r.headers.get('X-Ratelimit-Remaining'),rst=+r.headers.get('X-Ratelimit-Reset')||0;
+  if(remH!==null&&+remH<15)slowUntil=Math.max(slowUntil,Date.now()+(rst||10)*1000);
+  if(r.status===429&&a<3){const s=+r.headers.get('Retry-After')||rst||15;slowUntil=Date.now()+s*1000;msg(`リクエストが多いので${s}秒待って再試行中…`);continue}
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
+  return r.json()}}
+
+/* ===== データ元。CurseForgeを足すときは同じ形のオブジェクトを追加する ===== */
+const SRC={modrinth:{
+ base:'https://api.modrinth.com/v2',
+ page:p=>`https://modrinth.com/mod/${encodeURIComponent(p.slug||p.id)}`,
+ info:p=>({src:'modrinth',id:p.id||p.project_id,slug:p.slug,title:p.title,icon:p.icon_url||'',cs:p.client_side||'',ss:p.server_side||'',up:p.updated||p.date_modified||''}),
+ async search(q,n=8){const r=await j(`${this.base}/search?query=${encodeURIComponent(q)}&limit=${n}&facets=${enc([['project_type:mod'],['categories:forge','categories:neoforge']])}`);return r.hits.map(h=>Object.assign(this.info(h),{dl:h.downloads||0}))},
+ async project(k){return this.info(await j(`${this.base}/project/${encodeURIComponent(k)}`))},
+ async projects(ids){const out=[];for(let i=0;i<ids.length;i+=50){const r=await j(`${this.base}/projects?ids=${enc(ids.slice(i,i+50))}`).catch(()=>[]);out.push(...r.map(p=>this.info(p)))}return out},
+ async versions(id){const raw=await j(`${this.base}/project/${encodeURIComponent(id)}/version?loaders=${enc(['forge','neoforge'])}&include_changelog=false`);
+  return raw.map(v=>({id:v.id,n:v.version_number,t:v.version_type,g:v.game_versions||[],l:v.loaders||[],dt:v.date_published||'',f:(()=>{const fl=v.files||[];const x=fl.find(q=>q.primary)||fl[0];return x?{u:x.url,n:x.filename,s1:x.hashes?.sha1,s5:x.hashes?.sha512,z:x.size}:null})(),dep:(v.dependencies||[]).filter(x=>x.dependency_type==='required'||x.dependency_type==='incompatible').map(x=>({p:x.project_id,v:x.version_id,k:x.dependency_type}))}))},
+ async versionOwners(vids){const r=await j(`${this.base}/versions?ids=${enc(vids)}`).catch(()=>[]);return Object.fromEntries(r.map(x=>[x.id,x.project_id]))},
+ async versionFiles(hashes){const out={};for(let i=0;i<hashes.length;i+=500)Object.assign(out,await j(`${this.base}/version_files`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hashes:hashes.slice(i,i+500),algorithm:'sha1'})}));return out},
+ async updates(hashes,loaders,gv){const out={};for(let i=0;i<hashes.length;i+=500)Object.assign(out,await j(`${this.base}/version_files/update`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hashes:hashes.slice(i,i+500),algorithm:'sha1',loaders,game_versions:gv})}));return out},
+ async gameVersions(){const r=await j(`${this.base}/tag/game_version`);return r.filter(x=>x.version_type==='release').sort((a,b)=>b.date.localeCompare(a.date)).map(x=>x.version)}
+}};
+SRC.local={page:()=>null};
+const src=m=>SRC[m?.src||'modrinth']||SRC.modrinth;
+const isLocal=id=>String(id).startsWith('local:');
+let LOCAL=LS.get('mcc:local',{});const saveLocal=()=>LS.set('mcc:local',LOCAL);
+for(const [id,e] of Object.entries(LOCAL))if(!proj[id])proj[id]={src:'local',id,slug:id.slice(6),title:e.title,icon:''};
+/* バージョン範囲 [1.20.1,1.21) などの判定 */
+function cmpV(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
+function inRange(v,r){r=String(r||'').replace(/\s/g,'');if(!r||r==='*')return true;const parts=r.match(/[\[(][^\])]*[\])]/g);if(!parts)return cmpV(v,r)===0;
+ return parts.some(p=>{const inner=p.slice(1,-1),c=inner.indexOf(','),a=c<0?inner:inner.slice(0,c),b=c<0?inner:inner.slice(c+1);
+  if(a){const d=cmpV(v,a);if(d<0||(d===0&&p[0]==='('))return false}
+  if(b){const d=cmpV(v,b);if(d>0||(d===0&&p[p.length-1]===')'))return false}return true})}
+
+/* ===== 状態 ===== */
+const S={mods:LS.get('mcc:mods',[]),sel:Object.assign({mc:'1.20.1',loader:'forge',nf:true,beta:true},LS.get('mcc:sel',{})),shared:false};
+const proj={};const vers={};const err={};
+let order={};let reqBy=new Map();let autoIds=[];let busy=0;
+for(const m of S.mods)proj[m.id]=m;
+const save=()=>{LS.set('mcc:sel',S.sel);if(!S.shared)LS.set('mcc:mods',S.mods.map(m=>({src:m.src||'modrinth',id:m.id,slug:m.slug,title:m.title,icon:m.icon,guess:m.guess,pr:m.pr||3})))};
+
+async function loadVersions(id,force){
+ if(isLocal(id)){const e=LOCAL[id];if(!e)throw new Error('このブラウザにjarの情報が無い（modsフォルダをもう一度読み込んで）');vers[id]=[e.ver];delete err[id];return vers[id]}
+ if(vers[id]&&!force)return vers[id];
+ const c=LS.get('mcc:v2:'+id);
+ if(c&&!force&&Date.now()-c.t<432e5){vers[id]=c.d;return c.d}
+ const d=await src(proj[id]).versions(id);
+ d.sort((a,b)=>b.dt.localeCompare(a.dt));
+ vers[id]=d;delete err[id];LS.set('mcc:v2:'+id,{t:Date.now(),d});LS.del('mcc:v:'+id);return d}
+async function loadProjects(ids){const need=[...new Set(ids)].filter(i=>!isLocal(i)&&(!proj[i]||proj[i].up===undefined));if(!need.length)return;for(const p of await SRC.modrinth.projects(need))proj[p.id]=p}
+
+/* ===== マイリスト ===== */
+let lists=LS.get('mcc:lists',[]);
+if(!lists.some(l=>l.id==='fav'))lists.unshift({id:'fav',name:'お気に入り',mods:[]});
+const saveLists=()=>LS.set('mcc:lists',lists);
+const PR=n=>{n=+n;return n>=1&&n<=5?Math.round(n):3};
+const PRL={5:'必須',4:'高',3:'普通',2:'低',1:'おまけ'};
+const slim=m=>({src:m.src||'modrinth',id:m.id,slug:m.slug,title:m.title,icon:m.icon||'',pr:PR(m.pr)});
+const prOf=id=>S.mods.find(m=>m.id===id)?.pr||3;
+const favL=()=>lists.find(l=>l.id==='fav');
+const isFav=id=>favL().mods.some(m=>m.id===id);
+const inCur=id=>S.mods.some(m=>m.id===id);
+function addMany(ms){let n=0;for(const m of ms)if(!inCur(m.id)){proj[m.id]=proj[m.id]||slim(m);S.mods.push(slim(m));n++}save();return n}
+function renderLists(){
+ $('#ml').innerHTML=lists.map(l=>`<div class="lc${l.id==='fav'?' fav':''}"><div class="lh"><b>${l.id==='fav'?'★ ':''}${esc(l.name)}</b><small class="mu">${l.mods.length}件</small></div>
+ <div class="chips">${l.mods.map(m=>`<button class="chip${inCur(m.id)?' in':''}" data-list="${esc(l.id)}" data-mod="${esc(m.id)}">${esc(m.title)}<small>${PR(m.pr)}</small></button>`).join('')||'<small class="mu">まだ空</small>'}</div>
+ <div class="row"><button class="pri" data-act="all" data-list="${esc(l.id)}"${l.mods.length?'':' disabled'}>全部追加</button><button data-act="rep" data-list="${esc(l.id)}"${l.mods.length?'':' disabled'}>置き換え</button><button data-act="upd" data-list="${esc(l.id)}">今の一覧で上書き</button><button data-act="exp" data-list="${esc(l.id)}"${l.mods.length?'':' disabled'}>書き出し</button>${l.id==='fav'?'':`<button data-act="del" data-list="${esc(l.id)}">削除</button>`}</div></div>`).join('')}
+const cleanMod=m=>slim({src:'modrinth',id:m.id,slug:typeof m.slug==='string'?m.slug:m.id,title:String(m.title||m.slug||m.id).slice(0,120),pr:m.pr,icon:typeof m.icon==='string'&&/^https:\/\/cdn\.modrinth\.com\//.test(m.icon)?m.icon:''});
+const sameMods=(a,b)=>a.length===b.length&&a.every(m=>b.some(x=>x.id===m.id&&(x.pr||3)===(m.pr||3)));
+function exportJSON(ls){const loc={};for(const l of ls)for(const m of l.mods)if(isLocal(m.id)&&LOCAL[m.id])loc[m.id]=LOCAL[m.id];return JSON.stringify({format:'mcc-lists',version:1,exportedAt:new Date().toISOString(),locals:loc,lists:ls.map(l=>({id:l.id==='fav'?'fav':undefined,name:l.name,mods:l.mods.map(m=>({id:m.id,slug:m.slug,title:m.title,pr:m.pr||3,icon:m.icon||undefined}))}))},null,1)}
+function importLists(txt){const o=JSON.parse(txt);const arr=Array.isArray(o.lists)?o.lists:o.mccLists;if(!Array.isArray(arr))throw new Error('このツールの書き出しファイルじゃないみたい');
+ let n=0,skip=0;
+ if(o.locals&&typeof o.locals==='object')for(const [id,e] of Object.entries(o.locals).slice(0,300)){
+  if(!/^local:[\w.-]{1,64}$/.test(id)||!e||!e.ver||!Array.isArray(e.ver.g))continue;const str=(x,n=120)=>String(x??'').slice(0,n);
+  LOCAL[id]={title:str(e.title),range:str(e.range,60),est:!!e.est,udeps:(Array.isArray(e.udeps)?e.udeps:[]).slice(0,30).map(x=>str(x,64)),
+   ver:{id:str(e.ver.id,80),n:str(e.ver.n,60),t:'release',g:e.ver.g.slice(0,200).map(x=>str(x,20)),l:(e.ver.l||[]).filter(x=>x==='forge'||x==='neoforge'),dt:'',dep:(e.ver.dep||[]).slice(0,50).filter(d=>d&&typeof d.p==='string').map(d=>({p:str(d.p,80),k:'required'}))}};
+  proj[id]={src:'local',id,slug:id.slice(6),title:LOCAL[id].title,icon:''}}
+ saveLocal();
+ for(const l of arr.slice(0,100)){if(!l||!Array.isArray(l.mods))continue;
+  const mods=l.mods.filter(m=>m&&typeof m.id==='string'&&/^(local:[\w.-]{1,64}|[\w-]{1,64})$/.test(m.id)).slice(0,300).map(m=>Object.assign(cleanMod(m),isLocal(m.id)?{src:'local'}:{}));
+  if(l.id==='fav'){const f=favL();let add=0;for(const m of mods)if(!f.mods.some(x=>x.id===m.id)){f.mods.push(m);add++}if(add)n++;else if(mods.length)skip++;continue}
+  let name=String(l.name||'読み込んだリスト').slice(0,60);
+  const same=lists.find(x=>x.name===name);
+  if(same&&sameMods(same.mods,mods)){skip++;continue}
+  if(same){let k=2;while(lists.some(x=>x.name===`${name} (${k})`))k++;name=`${name} (${k})`}
+  lists.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,mods});n++}
+ saveLists();return [n,skip]}
+async function importText(txt,name){
+ txt=txt.trim();if(!txt)return;
+ if(txt.startsWith('{')){const [n,skip]=importLists(txt);msg(n?`${n}個のリストを読み込んだ${skip?`（同じ内容の${skip}個はスキップ）`:''}`:'全部すでに同じ内容があったので何も変わってない');render();return true}
+ const items=txt.split(/[\n,、，]+/).map(x=>x.trim()).filter(Boolean).slice(0,300);
+ const prs=t=>{const m=t.match(/^(.+?)[\s:：]+([1-5])$/);return m?[m[1].trim(),+m[2]]:[t,3]};
+ msg(`${items.length}件を検索中…`);const mods=[],ng=[];
+ await Promise.all(items.map(async it=>{const [k,pr]=prs(it);try{const r=await resolveOne(k);if(r&&!mods.some(m=>m.id===r.p.id))mods.push(Object.assign(slim(r.p),{pr}));else if(!r)ng.push(k)}catch{ng.push(k)}}));
+ if(!mods.length){msg('modが見つからなかった');return false}
+ const nm0=(name||'読み込んだリスト').slice(0,60);let nmx=nm0,k=2;while(lists.some(x=>x.name===nmx))nmx=`${nm0} (${k++})`;
+ lists.push({id:Date.now().toString(36),name:nmx,mods});saveLists();render();
+ msg(`「${nmx}」を作った（${mods.length}件）${ng.length?` ・ 見つからない: ${ng.join(', ')}`:''}`);return true}
+function saveFile(name,text){try{const a=document.createElement('a');a.href=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return true}catch{return false}}
+const fileName=s=>`mod-lists_${s.replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)}_${new Date().toLocaleDateString('sv')}.json`;
+
+/* ===== 判定 ===== */
+function okL(l,mc){const L=S.sel.loader,f=l.includes('forge'),n=l.includes('neoforge');
+ if(L==='forge')return f;if(L==='neoforge')return n||(S.sel.nf&&mc==='1.20.1'&&f);return f||n}
+const okT=v=>S.sel.beta||v.t==='release';
+function pick(id,mc){const vs=vers[id];if(!vs)return null;const c=vs.filter(v=>v.g.includes(mc)&&okL(v.l,mc)&&okT(v));return c.find(v=>v.t==='release')||c[0]||null}
+function supp(id){const s=new Set();for(const v of vers[id]||[])if(okT(v))for(const g of v.g)if(okL(v.l,g))s.add(g);return s}
+
+async function resolveDeps(){
+ const mc=S.sel.mc;const manual=S.mods.map(m=>m.id);
+ const need=new Map();const seen=new Set(manual);let front=[...manual];let depth=0;
+ while(front.length&&depth<8){
+  await Promise.all(front.map(id=>loadVersions(id).catch(e=>{err[id]=e.message})));
+  const next=[];const vOnly=[];
+  const add=(p,by)=>{if(!need.has(p))need.set(p,new Set());need.get(p).add(by);if(!seen.has(p)){seen.add(p);next.push(p)}};
+  for(const id of front){const v=pick(id,mc);if(!v)continue;
+   for(const d of v.dep){if(d.k!=='required')continue;if(d.p)add(d.p,id);else if(d.v)vOnly.push([id,d.v])}}
+  if(vOnly.length){const m=await SRC.modrinth.versionOwners([...new Set(vOnly.map(x=>x[1]))]);for(const [by,vid] of vOnly)if(m[vid])add(m[vid],by)}
+  await loadProjects(next);
+  front=next;depth++}
+ reqBy=need;autoIds=[...need.keys()].filter(i=>!manual.includes(i));
+ // 全バージョンの前提も読み込む（対応表・比較・前提チェック用）
+ let f2=[...seen];const seen2=new Set(f2);let d2=0;
+ while(f2.length&&d2<4&&seen2.size<200){const nx=[];for(const id of f2)for(const v of vers[id]||[])for(const d of v.dep)if(d.k==='required'&&d.p&&!seen2.has(d.p)){seen2.add(d.p);nx.push(d.p)}
+  await Promise.all(nx.map(id=>loadVersions(id).catch(()=>{})));f2=nx;d2++}
+ await loadProjects([...manual,...autoIds,...seen2])}
+
+let EM=new Map();
+function eff(id,mc,stack=[]){const k=id+'|'+mc;if(EM.has(k))return EM.get(k);const v=pick(id,mc);let r={v,bad:null};
+ if(v&&!stack.includes(id))for(const d of v.dep){if(d.k!=='required'||!d.p||!vers[d.p])continue;const x=eff(d.p,mc,[...stack,id]);if(!x.v||x.bad){r={v,bad:d.p};break}}
+ EM.set(k,r);return r}
+const effOK=(id,mc)=>{const r=eff(id,mc);return !!r.v&&!r.bad};
+function sideOf(p){const c=p?.cs,s=p?.ss;if(!c||!s||c==='unknown'||s==='unknown')return '';if(s==='unsupported')return 'クライアントのみ';if(c==='unsupported')return 'サーバーのみ';if(c==='optional'&&s==='required')return 'サーバー必須・クライアント任意';if(s==='optional'&&c==='required')return 'クライアント必須・サーバー任意';return 'クライアント＋サーバー'}
+function staleOf(p){if(!p?.up)return '';const d=(Date.now()-Date.parse(p.up))/864e5;return d>365?`${Math.floor(d/365)}年以上更新なし`:''}
+function near(id){const s=[...supp(id)].filter(g=>g in order);const cur=order[S.sel.mc]??0;
+ return s.sort((a,b)=>Math.abs(order[a]-cur)-Math.abs(order[b]-cur)).slice(0,5)}
+const nm=id=>proj[id]?.title||id;
+
+/* ===== 描画 ===== */
+const rowSeen=new Map();let rowIdx=0;
+function rowHTML(id,isDep){
+ const p=proj[id]||{id,title:id,slug:id};const R=eff(id,S.sel.mc);const v=R.v;const ld=!vers[id]&&!err[id];const bad=v&&R.bad;
+ const cls=ld?'ld':v&&!bad?'ok':'ng';
+ const by=reqBy.get(id);const byT=by&&by.size?`<span class="tag dep">前提 ← ${[...by].map(x=>esc(nm(x))).join(', ')}</span>`:'';
+ let sub;
+ if(err[id])sub='取得エラー: '+esc(err[id]);
+ else if(ld)sub='<span class="skel"></span>';
+ else if(bad)sub=`前提の <b>${esc(nm(R.bad))}</b> がこのバージョンで使えないので動かない（mod自体は ${esc(v.n)} がある）`;
+ else if(v)sub=`${esc(v.n)}<span class="tag">${esc(v.t)}</span><span class="tag">${esc(v.l.join('/'))}</span>`;
+ else{const n=near(id);sub=n.length?'このバージョンは非対応 ・ 対応: '+n.map(esc).join(', '):'選んだローダーの版がありません'}
+ const inc=v?v.dep.filter(d=>d.k==='incompatible'&&d.p&&(S.mods.some(m=>m.id===d.p)||reqBy.has(d.p))).map(d=>`<span class="tag warn">${esc(nm(d.p))}と非互換</span>`).join(''):'';
+ const st0=rowSeen.get(id);rowSeen.set(id,cls);const anim=st0===undefined?' new':st0!==cls&&st0==='ld'?' chg':'';
+ return `<div class="it ${cls}${anim}" style="--i:${rowIdx++}">${ld?'<span class="mk wait" aria-label="読み込み中"></span>':`<span class="mk">${v&&!bad?'✓':'✗'}</span>`}${p.icon?`<img class="ic" src="${esc(p.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="ic ph" style="--h:${[...String(p.title||'?')].reduce((a,c)=>a+c.charCodeAt(0),0)%360}" aria-hidden="true">${esc([...String(p.title||'?')][0])}</span>`}
+ <div>${src(p).page(p)?`<a href="${esc(src(p).page(p))}" target="_blank" rel="noopener">${esc(p.title)}</a>`:`<b>${esc(p.title)}</b>`}${isLocal(id)?`<span class="tag">ローカル${LOCAL[id]?.range?' MC '+esc(LOCAL[id].range):''}${LOCAL[id]?.est?'（範囲不明・推定）':''}</span>${(LOCAL[id]?.udeps||[]).map(d=>`<span class="tag warn">前提 ${esc(d)} が見つからない</span>`).join('')}`:''}${p.guess?'<span class="tag warn">自動選択・要確認</span>':''}${sideOf(p)?`<span class="tag side">${sideOf(p)}</span>`:''}${staleOf(p)?`<span class="tag old">${staleOf(p)}</span>`:''}${byT}${inc}<div class="sub">${sub}</div></div>
+ <div class="acts">${isDep?'':`<select class="pr" data-pr="${esc(id)}" data-v="${prOf(id)}" aria-label="優先度">${[5,4,3,2,1].map(n=>`<option value="${n}"${n===prOf(id)?' selected':''}>${n} ${PRL[n]}</option>`).join('')}</select>`}<button class="x star" data-fav="${esc(id)}" aria-pressed="${isFav(id)}" aria-label="お気に入り">${isFav(id)?'★':'☆'}</button>${isDep?'':`<button class="x" data-rm="${esc(id)}" aria-label="${esc(p.title)}を削除">削除</button>`}</div></div>`}
+
+function render(){renderLists();$('#c-lists').textContent=lists.length;
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.sel.loader));
+ $('#nf').checked=S.sel.nf;$('#beta').checked=S.sel.beta;$('#mc').value=S.sel.mc;$('#shb').hidden=!S.shared;
+ const man=S.mods.map(m=>m.id);const mc=S.sel.mc;
+ EM=new Map();rowIdx=0;
+ const okN=man.filter(i=>effOK(i,mc)).length;const dOk=autoIds.filter(i=>effOK(i,mc)).length;
+ const L={forge:'Forge',neoforge:'NeoForge',both:'Forge/NeoForge'}[S.sel.loader];
+ const loading=man.some(i=>!vers[i]&&!err[i]);
+ $('#head').textContent=man.length?`${mc} / ${L}：${loading?'調べています…':`${okN} / ${man.length} 対応`}`:'modを追加してね';
+ $('#sum').innerHTML=man.length?`${okN}/${man.length}${autoIds.length?` ・ 前提 ${dOk}/${autoIds.length}`:''}${busy?PX+'取得中':''}`:'';
+ let h=S.mods.map((m,i)=>[m,i]).sort((a,b)=>(b[0].pr||3)-(a[0].pr||3)||a[1]-b[1]).map(([m])=>rowHTML(m.id,false)).join('');
+ if(autoIds.length)h+=`<p class="sec">前提mod（自動追加）</p>`+autoIds.map(i=>rowHTML(i,true)).join('');
+ $('#list').innerHTML=man.length?h:'<button class="pri" data-go="add">modを追加する</button> <button data-go="lists">マイリストから入れる</button>';
+ $('#c-check').textContent=man.length?`${okN}/${man.length}`:'';
+ const cols=new Set();
+ for(const i of man)for(const g of supp(i))if(g in order)cols.add(g);
+ cols.add(mc);
+ const cl=[...cols].filter(g=>g in order).sort((a,b)=>order[a]-order[b]);
+ const ok=(i,g)=>effOK(i,g);
+ const cnt=Object.fromEntries(cl.map(g=>[g,man.filter(i=>ok(i,g)).length]));
+ const must=man.filter(i=>prOf(i)===5);const total=man.reduce((a,i)=>a+prOf(i),0);
+ const score=Object.fromEntries(cl.map(g=>[g,man.filter(i=>ok(i,g)).reduce((a,i)=>a+prOf(i),0)]));
+ const valid=cl.filter(g=>must.every(i=>ok(i,g)));
+ const mx=Math.max(0,...valid.map(g=>score[g]));const tops=valid.filter(g=>score[g]===mx&&mx>0);
+ const b=tops[0];const miss=b?man.filter(i=>!ok(i,b)&&prOf(i)>=4).map(nm):[];
+ $('#best').innerHTML=loading?PX+'Modrinthに問い合わせ中…':esc(!man.length?'':!b?(must.length?'必須(5)のmodが全部そろうバージョンがない。どれかの優先度を下げてみて':''):`おすすめ: ${b}（優先度スコア ${score[b]}/${total}・${cnt[b]}/${man.length}対応${must.length?`・必須${must.length}/${must.length}`:''}）${tops.length>1?` ／ 同点: ${tops.slice(1,4).join(', ')}`:''}${miss.length?` ／ 優先度4以上で使えない: ${miss.join(', ')}`:''}`);
+ renderCompare(man);renderOut();
+ if(!man.length){$('#mxw').innerHTML='';return}
+ const sel=g=>g===mc?' sel':'';
+ let t=`<table><thead><tr><th>mod</th>${cl.map(g=>`<th class="${g===tops[0]?'top':''}${sel(g)}" data-mc="${esc(g)}" tabindex="0" title="スコア ${score[g]}${valid.includes(g)?'':'（必須modが欠ける）'}">${g===tops[0]?'★':''}${esc(g)}<span class="n">${valid.includes(g)?score[g]:'×'}</span></th>`).join('')}</tr></thead><tbody>`;
+ const cell=(i,g)=>{const r=eff(i,g);return r.v&&!r.bad?`<td class="y${sel(g)}">✓</td>`:r.v?`<td class="w${sel(g)}" title="前提 ${esc(nm(r.bad))} が非対応">!</td>`:`<td class="n${sel(g)}">·</td>`};
+ const tr=(i,d)=>`<tr class="${d?'dp':''}"><td title="${esc(nm(i))}">${d?'└ ':''}${esc(nm(i))}</td>${cl.map(g=>cell(i,g)).join('')}</tr>`;
+ t+=man.map(i=>tr(i,false)).join('')+autoIds.map(i=>tr(i,true)).join('')+'</tbody></table>';
+ $('#mxw').innerHTML=t}
+
+async function refresh(){busy++;render();try{await resolveDeps()}catch(e){msg('エラー: '+e.message)}busy--;render()}
+function addProject(p,guess,pr){const ex=S.mods.find(m=>m.id===p.id);if(ex){if(pr){ex.pr=PR(pr);save()}else msg(`${p.title} は追加済み`);return}proj[p.id]=p;S.mods.push(Object.assign({},p,{pr:PR(pr)},guess?{guess:true}:{}));save()}
+
+/* slug・URL・名前のどれでも1件を解決 */
+async function resolveOne(ln){
+ const u=ln.match(/modrinth\.com\/(?:mod|plugin|project)\/([^/?#\s]+)/i);const key=u?u[1]:ln;
+ if(/^[\w.-]+$/.test(key)){try{return {p:await SRC.modrinth.project(key)}}catch(e){if(e.status!==404)throw e}}
+ const h=await SRC.modrinth.search(key,1);return h[0]?{p:h[0],guess:true}:null}
+
+/* ===== 共有リンク（#mods=slug,slug&mc=1.20.1&loader=forge） ===== */
+function shareURL(){if(S.mods.some(m=>isLocal(m.id)))setTimeout(()=>msg('ローカルmodは共有リンクに入らない（リストの書き出しなら入る）'),1500);const h=new URLSearchParams({mods:S.mods.filter(m=>!isLocal(m.id)).map(m=>(m.slug||m.id)+((m.pr||3)!==3?':'+m.pr:'')).join(','),mc:S.sel.mc,loader:S.sel.loader});return location.href.split('#')[0]+'#'+h.toString()}
+async function loadShared(){
+ const h=new URLSearchParams(location.hash.slice(1));const ent=(h.get('mods')||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,200).map(s=>s.split(':'));const list=ent.map(e=>e[0]);const prm=Object.fromEntries(ent.map(e=>[e[0],PR(e[1])]));
+ if(!list.length)return false;
+ if(h.get('mc'))S.sel.mc=h.get('mc');if(['forge','neoforge','both'].includes(h.get('loader')))S.sel.loader=h.get('loader');
+ S.shared=true;S.mods=[];render();msg('共有リンクの一覧を読み込み中…');
+ const got=await SRC.modrinth.projects(list);const by=new Map(got.flatMap(p=>[[p.slug,p],[p.id,p]]));
+ for(const k of list){let p=by.get(k);if(!p){try{p=(await resolveOne(k))?.p}catch{}}if(p&&!S.mods.some(m=>m.id===p.id)){proj[p.id]=p;S.mods.push(Object.assign({},p,{pr:prm[k]}))}}
+ msg(`${S.mods.length}件を読み込んだ`);return true}
+
+/* ===== イベント ===== */
+$('#sf').addEventListener('submit',async e=>{e.preventDefault();const qv=$('#sq').value.trim();if(!qv)return;
+ $('#hits').innerHTML=`<li>${PX}検索中…</li>`;
+ try{const hits=await SRC.modrinth.search(qv);
+  $('#hits').innerHTML=hits.length?hits.map((h,k)=>`<li>${h.icon?`<img class="ic" src="${esc(h.icon)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="ic"></span>'}<div><b>${esc(h.title)}</b><small>${esc(h.slug)} ・ ${Number(h.dl).toLocaleString()} DL</small></div><button data-hit="${k}">追加</button></li>`).join(''):'<li>見つからなかった（CurseForge限定のmodかも）</li>';
+  $('#hits').onclick=ev=>{const b=ev.target.closest('[data-hit]');if(!b)return;const h=hits[+b.dataset.hit];delete h.dl;addProject(h);b.textContent='追加済';b.disabled=true;refresh()};
+ }catch(er){$('#hits').innerHTML=`<li>検索エラー: ${esc(er.message)}</li>`}});
+
+$('#bulkb').addEventListener('click',async()=>{
+ const raw=$('#bulk').value.trim();
+ if(raw.startsWith('{')){try{await importText(raw);$('#bulk').value=''}catch(e){msg('読み込めなかった: '+e.message)}return}
+ const lines=raw.split(/[\n,、，]+/).map(s=>s.trim()).filter(Boolean);if(!lines.length)return;
+ const prs=t=>{const m=t.match(/^(.+?)[\s:：]+([1-5])$/);return m?[m[1].trim(),+m[2]]:[t,0]};
+ let ok=0;const ng=[];msg('追加中…');
+ await Promise.all(lines.map(async ln=>{try{const [k,pr]=prs(ln);const r=await resolveOne(k);if(r){addProject(r.p,r.guess,pr);ok++}else ng.push(ln)}catch(e){ng.push(ln+'('+e.message+')')}}));
+ msg(`${ok}件追加${ng.length?` ・ 見つからない: ${ng.join(', ')}`:''}`);$('#bulk').value=ng.join('\n');refresh()});
+
+$('#list').addEventListener('change',e=>{const t=e.target.closest('[data-pr]');if(!t)return;const m=S.mods.find(x=>x.id===t.dataset.pr);if(m){m.pr=PR(t.value);save();render()}});
+$('#list').addEventListener('click',e=>{const f=e.target.closest('[data-fav]');
+ if(f){const id=f.dataset.fav,L=favL();if(isFav(id))L.mods=L.mods.filter(m=>m.id!==id);else L.mods.push(slim(proj[id]||{id,title:id,slug:id}));saveLists();render();return}
+ const b=e.target.closest('[data-rm]');if(!b)return;S.mods=S.mods.filter(m=>m.id!==b.dataset.rm);save();refresh()});
+const setMc=g=>{S.sel.mc=g;save();refresh()};
+$('#mxw').addEventListener('click',e=>{const th=e.target.closest('[data-mc]');if(th)setMc(th.dataset.mc)});
+$('#mxw').addEventListener('keydown',e=>{const th=e.target.closest('[data-mc]');if(th&&e.key==='Enter')setMc(th.dataset.mc)});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.sel.loader=b.dataset.l;save();refresh()});
+$('#mc').addEventListener('change',e=>setMc(e.target.value));
+$('#nf').addEventListener('change',e=>{S.sel.nf=e.target.checked;save();refresh()});
+$('#beta').addEventListener('change',e=>{S.sel.beta=e.target.checked;save();refresh()});
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);msg(ok)}catch{$('#bulk').value=t;msg('コピーできなかったので欄に出したよ')}};
+$('#exp').addEventListener('click',()=>copy(S.mods.map(m=>(m.slug||m.id)+' '+(m.pr||3)).join('\n'),'slug一覧をコピーした（「まとめて追加」に貼れば復元できる）'));
+$('#share').addEventListener('click',()=>copy(shareURL(),'共有リンクをコピーした'));
+$('#keep').addEventListener('click',()=>{S.shared=false;save();history.replaceState(null,'',location.href.split('#')[0]);render();msg('自分の一覧として保存した')});
+$('#back').addEventListener('click',()=>{S.shared=false;S.mods=LS.get('mcc:mods',[]);for(const m of S.mods)proj[m.id]=m;history.replaceState(null,'',location.href.split('#')[0]);msg('');refresh()});
+$('#refresh').addEventListener('click',async()=>{if(busy)return;msg('Modrinthから再取得中…');for(const k of Object.keys(vers)){delete vers[k];LS.del('mcc:v2:'+k);LS.del('mcc:v:'+k)}for(const k of Object.keys(proj))if(proj[k].src!=='local')delete proj[k].up;await refresh();msg('再取得した')});
+$('#clr').addEventListener('click',()=>{const b=$('#clr');if(b.dataset.c){S.mods=[];save();b.textContent='全削除';delete b.dataset.c;refresh()}else{b.dataset.c=1;b.textContent='本当に消す？'}});
+
+$('#ml').addEventListener('click',e=>{
+ const c=e.target.closest('[data-mod]');const L=lists.find(l=>l.id===(e.target.closest('[data-list]')||{}).dataset?.list);if(!L)return;
+ if(c){const m=L.mods.find(x=>x.id===c.dataset.mod);if(m&&!inCur(m.id)){addMany([m]);msg(`${m.title} を追加`);refresh()}return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='all'){const n=addMany(L.mods);msg(`「${L.name}」から${n}件追加`);refresh()}
+ else if(a==='rep'){S.mods=[];addMany(L.mods);msg(`「${L.name}」に置き換えた`);refresh()}
+ else if(a==='upd'){if(!b.dataset.c){b.dataset.c=1;b.textContent='上書きする？';return}L.mods=S.mods.map(slim);saveLists();msg(`「${L.name}」を今の一覧（${L.mods.length}件）で上書き`);render()}
+ else if(a==='exp'){if(!saveFile(fileName(L.name),exportJSON([L])))copy(exportJSON([L]),`「${L.name}」をコピーした`);else msg(`「${L.name}」を書き出した`)}
+ else if(a==='del'){if(!b.dataset.c){b.dataset.c=1;b.textContent='本当に削除？';return}lists=lists.filter(x=>x!==L);saveLists();render()}});
+$('#lnew').addEventListener('click',()=>{const name=$('#ln').value.trim();if(!S.mods.length){msg('先にmodを追加してね');return}
+ if(!name){$('#ln').focus();msg('リスト名を入れてね');return}
+ lists.push({id:Date.now().toString(36),name:name.slice(0,60),mods:S.mods.map(slim)});saveLists();$('#ln').value='';msg(`「${name}」を保存した`);render()});
+$('#lexpf').addEventListener('click',()=>{const t=exportJSON(lists);if(saveFile(fileName('all'),t))msg(`${lists.length}個のリストを書き出した`);else copy(t,'ファイル保存できなかったのでコピーした')});
+$('#lexpt').addEventListener('click',()=>copy(exportJSON(lists),'全リストをコピーした'));
+$('#limpt').addEventListener('click',()=>{$('#impbox').hidden=false;$('#imptxt').focus()});
+$('#impcancel').addEventListener('click',()=>{$('#impbox').hidden=true});
+$('#impgo').addEventListener('click',async()=>{try{if(await importText($('#imptxt').value,$('#impname').value.trim())){$('#imptxt').value='';$('#impname').value='';$('#impbox').hidden=true}}catch(e){msg('読み込めなかった: '+e.message)}});
+document.querySelector('.fbtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#limpf').click()}});
+$('#limpf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>2e6){msg('ファイルが大きすぎる');return}
+ try{await importText(await f.text(),f.name.replace(/\.(json|txt)$/i,''))}catch(er){msg('読み込めなかった: '+er.message)}});
+
+/* ===== modsフォルダ読み込み ===== */
+let scan=null;
+async function sha1(f){const h=await crypto.subtle.digest('SHA-1',await f.arrayBuffer());return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+/* jar(zip)から1ファイルだけ取り出す。ライブラリ無し */
+async function zipText(file,names){
+ const size=file.size,tail=Math.min(size,66000);if(size<22)return null;
+ const tb=new DataView(await file.slice(size-tail).arrayBuffer());
+ let e=-1;for(let i=tail-22;i>=0;i--)if(tb.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)return null;
+ const cdSize=tb.getUint32(e+12,true),cdOff=tb.getUint32(e+16,true);
+ const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer());const dec=new TextDecoder();
+ for(let p=0;p+46<=cd.byteLength;){
+  if(cd.getUint32(p,true)!==0x02014b50)break;
+  const meth=cd.getUint16(p+10,true),csz=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true);
+  const name=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+  if(names.includes(name)&&csz<2e6){
+   const lh=new DataView(await file.slice(lo,lo+30).arrayBuffer());const st=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+   const blob=file.slice(st,st+csz);let text=null;
+   if(meth===0)text=await blob.text();
+   else if(meth===8&&'DecompressionStream' in window)text=await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+   return text==null?null:{name,text}}
+  p+=46+nl+xl+cl}
+ return null}
+const CORE=new Set(['forge','neoforge','minecraft','fml','javafml','lowcodefml','mcp']);
+function parseToml(t){t=t.replace(/"""[\s\S]*?"""/g,'""').replace(/'''[\s\S]*?'''/g,"''");const secs=[];let cur={name:'',kv:{}};secs.push(cur);
+ for(let ln of t.split(/\r?\n/)){ln=ln.trim();if(!ln||ln[0]==='#')continue;let m=ln.match(/^\[\[?\s*([^\]]+?)\s*\]\]?/);
+  if(m){cur={name:m[1].replace(/["']/g,''),kv:{}};secs.push(cur);continue}
+  m=ln.match(/^([\w.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))/);if(m)cur.kv[m[1]]=m[2]??m[3]??m[4]}
+ return secs}
+async function jarMeta(f){try{const r=await zipText(f,['META-INF/neoforge.mods.toml','META-INF/mods.toml','fabric.mod.json']);if(!r)return null;
+ if(r.name==='fabric.mod.json'){const o=JSON.parse(r.text);return {id:String(o.id||''),name:String(o.name||o.id||''),fabric:true}}
+ const secs=parseToml(r.text);const md=secs.find(x=>x.name==='mods');if(!md||!md.kv.modId)return null;
+ const id=md.kv.modId;const deps=secs.filter(x=>x.name==='dependencies.'+id).map(x=>x.kv);
+ const req=d=>d.type?String(d.type).toLowerCase()==='required':String(d.mandatory)!=='false';
+ const mcd=deps.find(d=>d.modId==='minecraft');
+ const loader=r.name.includes('neoforge')||deps.some(d=>d.modId==='neoforge')?'neoforge':'forge';
+ const ver=md.kv.version&&!md.kv.version.includes('${')?md.kv.version:'';
+ return {id,name:md.kv.displayName||id,ver,mcRange:mcd?.versionRange||'',loader,deps:deps.filter(d=>req(d)&&d.modId&&!CORE.has(d.modId)).map(d=>d.modId)}}catch{return null}}
+const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+async function scanFiles(files){
+ files=[...files].filter(f=>/\.jar$/i.test(f.name)).slice(0,1000);
+ if(!files.length){msg('jarファイルが見つからなかった');return}
+ if(!(crypto&&crypto.subtle)){msg('このページの開き方ではハッシュ計算が使えない（https か localhost で開いてね）');return}
+ const box=$('#sres');box.hidden=false;box.innerHTML=`<div>${PX}jarを読み込み中… <b id="sp">0</b> / ${files.length}</div><div class="bar2"><i id="spb"></i></div>`;
+ const items=files.map(f=>({f,file:f.name}));let done=0;
+ let idx=0;await Promise.all(Array.from({length:4},async()=>{while(idx<items.length){const it=items[idx++];try{it.hash=await sha1(it.f)}catch{}done++;$('#sp').textContent=done;$('#spb').style.width=(done/items.length*100)+'%'}}));
+ msg('Modrinthに問い合わせ中…');{const x=document.querySelector('#sres div');if(x)x.innerHTML=PX+'Modrinthで照合中…'}
+ let vmap={};try{vmap=await SRC.modrinth.versionFiles(items.map(i=>i.hash).filter(Boolean))}catch(e){msg('問い合わせ失敗: '+e.message)}
+ for(const it of items){const v=vmap[it.hash];if(v)it.ver={vid:v.id,vn:v.version_number,pid:v.project_id,g:v.game_versions||[],l:v.loaders||[],deps:(v.dependencies||[]).filter(d=>d.dependency_type==='required').map(d=>d.project_id).filter(Boolean)}}
+ await loadProjects([...new Set(items.filter(i=>i.ver).map(i=>i.ver.pid))]);
+ for(const it of items.filter(i=>!i.ver)){it.meta=await jarMeta(it.f);
+  const base=it.file.replace(/\.jar$/i,'').replace(/[-_+]?(mc|forge|neoforge)?[-_+]?\d[\w.+-]*$/i,'');
+  if(it.meta&&CORE.has(it.meta.id)){it.core=true;continue}
+  if(it.meta?.fabric)continue;
+  const keys=new Set([it.meta?.id,it.meta?.name,base].map(norm).filter(k=>k.length>=3));
+  const q=it.meta?.name||it.meta?.id||base;
+  if(q&&keys.size){try{const h=await SRC.modrinth.search(q,5);const hit=h.find(x=>keys.has(norm(x.slug))||keys.has(norm(x.title)));if(hit){delete hit.dl;it.guess=hit;proj[hit.id]=proj[hit.id]||hit}}catch{}}
+  if(!it.guess&&it.meta?.id)it.localId='local:'+it.meta.id}
+ const depOf=new Set(items.flatMap(i=>i.ver?i.ver.deps:[]));
+ await Promise.resolve();
+ const seen=new Set();
+ const byMod=new Map();for(const it of items){const k=it.meta?.id;if(k)byMod.set(k,it)}
+ // ローカルmodの前提を解決（同じフォルダ → Modrinthのslug）
+ for(const it of items.filter(i=>i.localId)){it.ldeps=[];it.udeps=[];
+  for(const d of it.meta.deps){const o=byMod.get(d);if(o&&(o.ver||o.guess||o.localId)){it.ldeps.push(o.ver?.pid||o.guess?.id||o.localId);continue}
+   try{const p=await SRC.modrinth.project(d);proj[p.id]=proj[p.id]||p;it.ldeps.push(p.id)}catch{it.udeps.push(d)}}}
+ for(const it of items.filter(i=>i.localId))for(const p of it.ldeps)depOf.add(p);
+ for(const it of items){it.pid=it.ver?.pid||it.guess?.id||it.localId||null;
+  it.dup=it.pid&&seen.has(it.pid);if(it.pid)seen.add(it.pid);
+  it.isDep=!!it.pid&&depOf.has(it.pid);
+  it.wrong=it.ver&&!it.ver.l.some(l=>l==='forge'||l==='neoforge');
+  it.checked=!!it.pid&&!it.dup&&!it.isDep&&!it.wrong}
+ // フォルダのMCバージョン/ローダー推定
+ const gc={},lc={forge:0,neoforge:0};for(const it of items)if(it.ver){for(const g of it.ver.g)gc[g]=(gc[g]||0)+1;for(const l of it.ver.l)if(l in lc)lc[l]++}
+ const mc=Object.keys(gc).filter(g=>g in order).sort((a,b)=>gc[b]-gc[a]||order[a]-order[b])[0]||null;
+ const ld=lc.neoforge>lc.forge?'neoforge':lc.forge?'forge':null;
+ for(const it of items.filter(i=>i.localId)){const m=it.meta;const rel=Object.keys(order);
+  const g=m.mcRange?rel.filter(v=>inRange(v,m.mcRange)):(mc?[mc]:[]);
+  it.local={title:m.name,range:m.mcRange,est:!m.mcRange,udeps:it.udeps,ver:{id:'local-'+(it.hash||'').slice(0,12),n:m.ver||it.file,t:'release',g,l:[m.loader],dt:'',dep:it.ldeps.map(p=>({p,k:'required'}))}};
+  proj[it.localId]={src:'local',id:it.localId,slug:m.id,title:m.name,icon:''}}
+ if(mc){try{const hs=items.filter(i=>i.ver&&i.hash).map(i=>i.hash);const um=hs.length?await SRC.modrinth.updates(hs,[ld||'forge'],[mc]):{};
+  for(const it of items){const u=it.ver&&um[it.hash];if(u&&u.id!==it.ver.vid)it.upd={id:u.id,n:u.version_number}}}catch{}}
+ scan={items,mc,ld,skipDep:true};msg('');renderScan()}
+
+function renderScan(){if(!scan)return;const it=scan.items;const sl=document.querySelector('.slist'),st=sl?sl.scrollTop:0;
+ const ok=it.filter(i=>i.ver).length,gs=it.filter(i=>!i.ver&&i.guess).length,un=it.length-ok-gs;
+ const sel=it.filter(i=>i.checked).length;
+ const tag=i=>[i.upd?`<a class="tag up" href="https://modrinth.com/mod/${esc(proj[i.pid]?.slug||i.pid)}/version/${esc(i.upd.id)}" target="_blank" rel="noopener">更新あり → ${esc(i.upd.n)}</a>`:'',i.dup?'<span class="tag">重複</span>':'',i.isDep?'<span class="tag dep">前提</span>':'',i.wrong?'<span class="tag warn">Forge版じゃない</span>':'',!i.ver&&i.guess?'<span class="tag">名前一致（別ファイル）</span>':'',i.localId?`<span class="tag">ローカル${i.local?.range?' MC '+esc(i.local.range):'・MC範囲不明'}</span>`:'',i.core?'<span class="tag">ローダー本体</span>':'',!i.pid&&!i.core?(i.meta?.fabric?'<span class="tag warn">Fabric用</span>':'<span class="tag warn">mod情報なし</span>'):''].join('');
+ $('#sres').innerHTML=`<div class="sinfo"><b>${it.length}個のjar</b>${it.some(i=>i.upd)?`<span class="tag up">更新あり ${it.filter(i=>i.upd).length}</span>`:''}<span>特定 ${ok}</span><span>推測 ${gs}</span><span>不明 ${un}</span>
+ ${scan.mc?`<span>このフォルダは <b>${esc(scan.mc)}${scan.ld?' / '+(scan.ld==='neoforge'?'NeoForge':'Forge'):''}</b> っぽい</span><button id="sapply">この設定にする</button>`:''}</div>
+ <div class="sinfo"><label><input type="checkbox" id="sdep"${scan.skipDep?' checked':''}> 他のmodの前提として入っているものは外す</label><button id="sall">全部選ぶ</button><button id="snone">全部外す</button></div>
+ <div class="slist">${it.map((i,k)=>{const p=i.pid?proj[i.pid]:null;return `<label class="si${i.checked?'':' off'}"><input type="checkbox" data-si="${k}"${i.checked?' checked':''}${i.pid?'':' disabled'}><span>${esc(p?p.title:(i.meta?.name||i.file))}${tag(i)}<small>${esc(i.file)}${!i.pid&&i.meta?.id?' ・ modId: '+esc(i.meta.id):''}</small></span><span></span></label>`}).join('')}</div>
+ <div class="sdest"><span id="scnt">${sel}件を</span><select id="sto"><option value="cur">今の一覧</option><option value="new">新しいマイリスト</option>${lists.map(l=>`<option value="${esc(l.id)}">マイリスト「${esc(l.name)}」</option>`).join('')}</select>
+ <input id="sname" placeholder="新しいリストの名前" hidden><span>に</span><button class="pri" id="sgo"${sel?'':' disabled'}>追加</button></div>`;
+ const nl=document.querySelector('.slist');if(nl)nl.scrollTop=st}
+
+function applyScan(){for(const i of scan.items)if(i.localId&&i.local)LOCAL[i.localId]=i.local;saveLocal();const pick=scan.items.filter(i=>i.checked&&i.pid);const mods=[];for(const i of pick){const p=proj[i.pid];if(p&&!mods.some(m=>m.id===p.id))mods.push(slim(Object.assign({},p,{pr:3})))}
+ const to=$('#sto').value;
+ if(to==='cur'){const n=addMany(mods);msg(`今の一覧に${n}件追加`);refresh()}
+ else if(to==='new'){const nm0=($('#sname').value.trim()||'modsフォルダ').slice(0,60);let n=nm0,k=2;while(lists.some(l=>l.name===n))n=`${nm0} (${k++})`;lists.push({id:Date.now().toString(36),name:n,mods});saveLists();msg(`マイリスト「${n}」を作った（${mods.length}件）`);render()}
+ else{const L=lists.find(l=>l.id===to);if(!L)return;let n=0;for(const m of mods)if(!L.mods.some(x=>x.id===m.id)){L.mods.push(m);n++}saveLists();msg(`「${L.name}」に${n}件追加`);render()}}
+
+$('#sres').addEventListener('change',e=>{if(!scan)return;
+ if(e.target.id==='sdep'){scan.skipDep=e.target.checked;for(const i of scan.items)if(i.isDep&&i.pid&&!i.dup)i.checked=!scan.skipDep;renderScan();return}
+ if(e.target.id==='sto'){$('#sname').hidden=e.target.value!=='new';if(e.target.value==='new')$('#sname').focus();return}
+ const k=e.target.dataset.si;if(k!=null){scan.items[+k].checked=e.target.checked;
+  const row=e.target.closest('.si');row.classList.toggle('off',!e.target.checked);row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');
+  const n=scan.items.filter(i=>i.checked).length;$('#scnt').textContent=n+'件を';$('#sgo').disabled=!n}});
+$('#sres').addEventListener('click',e=>{if(!scan)return;const id=e.target.id;
+ if(id==='sall'||id==='snone'){for(const i of scan.items)if(i.pid)i.checked=id==='sall';renderScan()}
+ else if(id==='sapply'){if(scan.mc)S.sel.mc=scan.mc;if(scan.ld)S.sel.loader=scan.ld;save();refresh();msg(`${scan.mc} / ${scan.ld==='neoforge'?'NeoForge':'Forge'} にした`)}
+ else if(id==='sgo')applyScan()});
+$('#dirin').addEventListener('change',e=>{scanFiles(e.target.files);e.target.value=''});
+$('#jarin').addEventListener('change',e=>{scanFiles(e.target.files);e.target.value=''});
+for(const l of document.querySelectorAll('.drop .fbtn'))l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.querySelector('input').click()}});
+const dz=$('#drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',async e=>{e.preventDefault();dz.classList.remove('over');
+ const out=[];const ents=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+ const fileOf=en=>new Promise(r=>en.file(r,()=>r(null)));
+ const readAll=dir=>new Promise(r=>{const rd=dir.createReader();const acc=[];const next=()=>rd.readEntries(b=>{if(!b.length)return r(acc);acc.push(...b);next()},()=>r(acc));next()});
+ if(!ents.length){scanFiles(e.dataTransfer.files);return}
+ for(const en of ents){if(en.isFile){const f=await fileOf(en);if(f)out.push(f)}else if(en.isDirectory){for(const c of await readAll(en))if(c.isFile){const f=await fileOf(c);if(f)out.push(f)}}}
+ scanFiles(out)});
+
+/* ===== 移行の比較 ===== */
+function renderCompare(man){const opts=Object.keys(order);
+ const fill=(el,v)=>{if(el.options.length!==opts.length)el.innerHTML=opts.map(g=>`<option>${esc(g)}</option>`).join('');el.value=v};
+ const a=S.sel.ca&&S.sel.ca in order?S.sel.ca:S.sel.mc,b=S.sel.cb&&S.sel.cb in order&&S.sel.cb!==a?S.sel.cb:(opts.find(g=>g!==a)||a);fill($('#ca'),a);fill($('#cb'),b);
+ if(!man.length){$('#cres').innerHTML='';return}
+ const g={keep:[],lose:[],gain:[],none:[]};
+ for(const i of man){const x=effOK(i,a),y=effOK(i,b);g[x&&y?'keep':x?'lose':y?'gain':'none'].push(i)}
+ const li=ids=>ids.length?`<ul>${ids.sort((p,q)=>prOf(q)-prOf(p)).map(i=>`<li>${esc(nm(i))}${prOf(i)>=4?` <span class="tag ${prOf(i)===5?'warn':'dep'}">${prOf(i)} ${PRL[prOf(i)]}</span>`:''}</li>`).join('')}</ul>`:'<small class="mu">なし</small>';
+ $('#cres').innerHTML=`<div class="cg"><div class="lose"><h3>使えなくなる ${g.lose.length}</h3>${li(g.lose)}</div><div class="gain"><h3>新しく使える ${g.gain.length}</h3>${li(g.gain)}</div><div class="keep"><h3>どちらでも使える ${g.keep.length}</h3>${li(g.keep)}</div><div class="keep"><h3>どちらでも使えない ${g.none.length}</h3>${li(g.none)}</div></div>`}
+$('#ca').addEventListener('change',e=>{S.sel.ca=e.target.value;save();render()});
+$('#cb').addEventListener('change',e=>{S.sel.cb=e.target.value;save();render()});
+
+/* ===== 出力（ダウンロードリンク・.mrpack） ===== */
+let oside=LS.get('mcc:oside','all');
+const envOf=x=>['required','optional','unsupported'].includes(x)?x:'required';
+function outLoader(files){if(S.sel.loader!=='both')return S.sel.loader;return files.length&&files.every(f=>f.v.l.includes('neoforge'))?'neoforge':'forge'}
+function outItems(){const mc=S.sel.mc;const ids=[...S.mods.map(m=>m.id),...autoIds];const files=[],skip=[];
+ for(const id of ids){const p=proj[id]||{title:id};
+  if(isLocal(id)){skip.push([id,'ローカルmod（jarを手動で入れて）']);continue}
+  const r=eff(id,mc);if(!r.v){skip.push([id,'このバージョンに無い']);continue}if(r.bad){skip.push([id,`前提 ${nm(r.bad)} が非対応`]);continue}
+  if(oside==='client'&&p.cs==='unsupported'){skip.push([id,'サーバー専用']);continue}
+  if(oside==='server'&&p.ss==='unsupported'){skip.push([id,'クライアント専用']);continue}
+  const f=r.v.f;if(!f||!f.u||!f.s1||!f.s5){skip.push([id,'ファイル情報なし（「再取得」してみて）']);continue}
+  files.push({id,p,v:r.v,f})}
+ return {files,skip}}
+function renderOut(){
+ document.querySelectorAll('#oside button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===oside));
+ const {files,skip}=outItems();const L=outLoader(files);const tot=files.reduce((a,x)=>a+(x.f.z||0),0);
+ $('#oll').textContent=(L==='neoforge'?'NeoForge':'Forge')+' のバージョン';
+ $('#oinfo').textContent=`${S.sel.mc} / ${L==='neoforge'?'NeoForge':'Forge'} ・ ${files.length}ファイル（${(tot/1048576).toFixed(1)} MB）`;
+ $('#otab').innerHTML=files.length?`<thead><tr><th>mod</th><th>バージョン</th><th>ファイル</th><th>環境</th></tr></thead><tbody>${files.map(x=>`<tr><td>${esc(x.p.title)}</td><td>${esc(x.v.n)}</td><td><a href="${esc(x.f.u)}" target="_blank" rel="noopener">${esc(x.f.n)}</a> <small class="mu">${((x.f.z||0)/1048576).toFixed(1)}MB</small></td><td>${esc(sideOf(x.p)||'不明')}</td></tr>`).join('')}</tbody>`:'';
+ $('#oskip').innerHTML=skip.length?`<p class="sec">入らないもの ${skip.length}</p><ul>${skip.map(([i,why])=>`<li>${esc(nm(i))} <small class="mu">（${esc(why)}）</small></li>`).join('')}</ul>`:'';
+ $('#omr').disabled=$('#olinks').disabled=!files.length}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (~c)>>>0};
+function makeZip(files,type){const te=new TextEncoder();const parts=[],cen=[];let off=0;
+ for(const f of files){const nm=te.encode(f.name),d=f.data,crc=crc32(d);
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(lh.buffer),nm,d);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length}
+ const cs=cen.reduce((a,x)=>a+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type})}
+function buildMrpack(){const {files}=outItems();const L=outLoader(files);const lv=$('#olv').value.trim();
+ if(!/^[\w.+-]{1,40}$/.test(lv)){$('#olv').focus();msg(`${L==='neoforge'?'NeoForge':'Forge'}のバージョンを入れてね（例: ${L==='neoforge'?'21.1.77':'47.4.0'}）`);return null}
+ const name=($('#oname').value.trim()||'My Pack').slice(0,60);const used=new Set();
+ const idx={formatVersion:1,game:'minecraft',versionId:'1.0.0',name,summary:'Mod対応チェッカーで作成',
+  files:files.filter(x=>/^https:\/\//.test(x.f.u)).map(x=>{let fn=String(x.f.n).replace(/[\\/:*?"<>|]/g,'_').replace(/^\.+/,'');while(used.has(fn))fn='_'+fn;used.add(fn);
+   return {path:'mods/'+fn,hashes:{sha1:x.f.s1,sha512:x.f.s5},env:{client:envOf(x.p.cs),server:envOf(x.p.ss)},downloads:[x.f.u],fileSize:x.f.z||0}}),
+  dependencies:{minecraft:S.sel.mc,[L]:lv}};
+ return {name,blob:makeZip([{name:'modrinth.index.json',data:new TextEncoder().encode(JSON.stringify(idx,null,2))}],'application/x-modrinth-modpack+zip')}}
+$('#oside').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;oside=b.dataset.s;LS.set('mcc:oside',oside);renderOut()});
+$('#omr').addEventListener('click',()=>{const r=buildMrpack();if(!r)return;const fn=r.name.replace(/[\\/:*?"<>|\s]+/g,'_')+(oside==='server'?'_server':oside==='client'?'_client':'')+'.mrpack';
+ if(saveFile(fn,r.blob))msg(`${fn} を保存した`);else msg('このページの開き方では保存できない（https か localhost で開いてね）')});
+$('#olinks').addEventListener('click',()=>{const {files}=outItems();copy(files.map(x=>x.f.u).join('\n'),`${files.length}件のダウンロードリンクをコピーした`)});
+$('#olv').value=LS.get('mcc:olv','');$('#olv').addEventListener('change',e=>LS.set('mcc:olv',e.target.value.trim()));
+$('#oname').value=LS.get('mcc:oname','My Pack');$('#oname').addEventListener('change',e=>LS.set('mcc:oname',e.target.value.trim()));
+
+{const o=$('#opts');const mq=window.matchMedia?matchMedia('(min-width:760px)'):{matches:true};const f=()=>{o.open=mq.matches};f();mq.addEventListener?.('change',f);document.addEventListener('click',e=>{if(!mq.matches&&o.open&&!o.contains(e.target))o.open=false})}
+/* ===== タブ ===== */
+const TABS=['check','table','add','out','lists'];
+function showTab(t){if(!TABS.includes(t))t='check';LS.set('mcc:tab',t);
+ document.querySelectorAll('[data-tab]').forEach(x=>x.hidden=x.dataset.tab!==t);
+ document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1})}
+const tabsEl=document.querySelector('.tabs');
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)});
+tabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const cur=TABS.indexOf(LS.get('mcc:tab','check'));const n=TABS[(cur+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];showTab(n);tabsEl.querySelector(`[data-t="${n}"]`).focus()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)showTab(g.dataset.go)});
+showTab(S.mods.length||location.hash.includes('mods=')?LS.get('mcc:tab','check'):'add');
+
+/* ===== 起動 ===== */
+(async()=>{
+ let tags=LS.get('mcc:tags');
+ try{if(!tags||Date.now()-tags.t>864e5){tags={t:Date.now(),d:await SRC.modrinth.gameVersions()};LS.set('mcc:tags',tags)}}
+ catch(e){msg('Modrinthに接続できない: '+e.message);tags=tags||{d:['1.21.1','1.20.1','1.19.2','1.18.2','1.16.5','1.12.2']}}
+ tags.d.forEach((g,i)=>order[g]=i);
+ $('#mc').innerHTML=tags.d.map(g=>`<option>${esc(g)}</option>`).join('');
+ try{await loadShared()}catch(e){msg('共有リンクを読めなかった: '+e.message)}
+ if(!(S.sel.mc in order))S.sel.mc=tags.d[0];
+ refresh()})();
+}
+</script>
+</body>
+</html>
