@@ -1,6 +1,6 @@
 # Mod対応チェッカー
 
-Forge / NeoForge のmodを入れる前に、MCバージョンごとの対応状況と前提modを一目で確認できるWebツール。
+Forge / NeoForge / Fabric のmodを入れる前に、MCバージョンごとの対応状況と前提modを一目で確認できるWebツール。
 
 **公開ページ:** https://setuyasora.github.io/mod-checker/
 
@@ -19,7 +19,7 @@ Forge / NeoForge のmodを入れる前に、MCバージョンごとの対応状�
 - データは [Modrinth API](https://docs.modrinth.com/api/) から、閲覧者のブラウザが直接取得する。リクエスト制限は閲覧者のIPごとにかかる
 - 取得結果とマイリストは閲覧者のブラウザ（localStorage）にだけ保存する
 - modsフォルダのjarはブラウザの中で読むだけで、外に送るのは各ファイルのハッシュ値だけ
-- Modrinthに無いmod（CurseForge限定など）は検索に出ない
+- Modrinthに無いmod（CurseForge限定など）は検索に出ない（modsフォルダから読み込めば、jarの情報で「ローカルmod」として扱える）
 
 ## 注意
 

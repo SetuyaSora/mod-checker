@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mod対応チェッカー｜Forge・NeoForge modのバージョン対応と前提modを一目で確認</title>
-<meta name="description" content="Forge / NeoForge のmodを並べてMCバージョンを選ぶだけで、対応状況と前提modが一目で分かる無料のWebツール。優先度からおすすめバージョンを出し、modsフォルダの読み込みや.mrpackの書き出しにも対応。非公式。">
+<title>Mod対応チェッカー｜Forge・NeoForge・Fabric modのバージョン対応と前提modを一目で確認</title>
+<meta name="description" content="Forge / NeoForge / Fabric のmodを並べてMCバージョンを選ぶだけで、対応状況と前提modが一目で分かる無料のWebツール。優先度からおすすめバージョンを出し、modsフォルダの読み込みや.mrpackの書き出しにも対応。非公式。">
 <link rel="canonical" href="https://setuyasora.github.io/mod-checker/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mod対応チェッカー">
 <meta property="og:title" content="Mod対応チェッカー">
-<meta property="og:description" content="Forge / NeoForge のmodを並べてMCバージョンを選ぶだけで、対応状況と前提modが一目で分かる無料のWebツール。優先度からおすすめバージョンを出し、modsフォルダの読み込みや.mrpackの書き出しにも対応。非公式。">
+<meta property="og:description" content="Forge / NeoForge / Fabric のmodを並べてMCバージョンを選ぶだけで、対応状況と前提modが一目で分かる無料のWebツール。優先度からおすすめバージョンを出し、modsフォルダの読み込みや.mrpackの書き出しにも対応。非公式。">
 <meta property="og:url" content="https://setuyasora.github.io/mod-checker/">
 <meta property="og:image" content="https://setuyasora.github.io/mod-checker/og.png">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#6e4a2c">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Mod対応チェッカー","alternateName":["Mod Checker","mod-checker"],"url":"https://setuyasora.github.io/mod-checker/","inLanguage":"ja"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Mod対応チェッカー","alternateName":["Mod Checker","mod-checker"],"description":"Forge / NeoForge / Fabric のmodのバージョン対応と前提modを確認するWebツール","url":"https://setuyasora.github.io/mod-checker/","inLanguage":"ja"}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%235fae3c' d='M1 1h14v5H1z'/%3E%3Cpath fill='%237a5332' d='M1 6h14v9H1z'/%3E%3Cpath fill='%2348902a' d='M1 6h3v2H1zm6 0h2v3H7zm5 0h3v2h-3z'/%3E%3Cpath fill='%23946a45' d='M3 10h2v2H3zm7 1h2v2h-2z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=DotGothic16&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -73,7 +73,7 @@ header .unoff{font-size:13px;margin-top:10px;display:inline-block;border:1px sol
 @keyframes float{50%{transform:translateY(-4px)}}
 @media(max-width:560px){header .wrap{grid-template-columns:minmax(0,1fr)}.blocks{display:none}}
 </style>
-<header><a class="ver" id="ver" href="https://github.com/SetuyaSora/mod-checker/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="更新履歴を見る">v1.3.1</a><div class="wrap">
+<header><a class="ver" id="ver" href="https://github.com/SetuyaSora/mod-checker/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="更新履歴を見る">v1.4.0</a><div class="wrap">
 <div><h1>Mod対応チェッカー</h1>
 <p>入れたいmodを並べて、MCバージョンとローダーを選ぶだけ。対応可否と前提modが一覧で分かる。データはModrinth API。</p><p class="unoff">非公式ツール（Mojang・Microsoft・Modrinthとは無関係）</p></div>
 <svg class="blocks" viewBox="0 0 48 40" shape-rendering="crispEdges" aria-hidden="true">
@@ -119,7 +119,7 @@ header .unoff{font-size:13px;margin-top:10px;display:inline-block;border:1px sol
 <div class="bar"><div class="wrap">
 <label>MC <select id="mc"></select></label>
 <div class="seg" role="group" aria-label="ローダー">
-<button data-l="forge">Forge</button><button data-l="neoforge">NeoForge</button><button data-l="both">どちらでも</button>
+<button data-l="forge">Forge</button><button data-l="neoforge">NeoForge</button><button data-l="both" title="ForgeかNeoForgeのどちらかで使えればOK">Forge/Neo両方</button><button data-l="fabric">Fabric</button>
 </div>
 <details class="opts" id="opts"><summary>オプション</summary><div>
 <label><input type="checkbox" id="nf"> 1.20.1のNeoForgeはForge版も可</label>
@@ -263,7 +263,7 @@ select.pr[data-v="4"]{border-color:#d9a514}
 <div class="row"><span>対象</span><div class="seg" id="oside" role="group" aria-label="対象"><button data-s="all">すべて</button><button data-s="client">クライアント用</button><button data-s="server">サーバー用</button></div></div>
 <div class="row"><input id="oname" placeholder="パック名" value="My Pack" style="flex:1 1 160px"><span id="oll"></span><input id="olv" placeholder="ローダーのバージョン 例: 47.4.0" style="flex:1 1 200px"></div>
 <div class="row"><button class="pri" id="omr">.mrpackを保存</button><button id="olinks">ダウンロードリンクをコピー</button></div>
-<p class="mu"><small>.mrpackはPrism LauncherやModrinth Appで読み込める。ローダーのバージョンはForge/NeoForgeの公式サイトで確認して入れてね。</small></p>
+<p class="mu"><small>.mrpackはPrism LauncherやModrinth Appで読み込める。ローダーのバージョンはForge・NeoForge・Fabricの公式サイトで確認して入れてね。</small></p>
 <div class="scroll"><table class="stack" id="otab"></table></div>
 <div id="oskip"></div>
 </section>
@@ -331,6 +331,10 @@ th .n{font-family:"DotGothic16",Archivo,monospace}
 <script>
 {
 /* ===== 基本 ===== */
+const LOADERS=['forge','neoforge','both','fabric'];
+const LN={forge:'Forge',neoforge:'NeoForge',both:'Forge/NeoForge',fabric:'Fabric'};
+const FAM={forge:['forge','neoforge'],neoforge:['forge','neoforge'],both:['forge','neoforge'],fabric:['fabric']};
+const catsFor=L=>FAM[L]||FAM.forge;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -359,10 +363,10 @@ const SRC={modrinth:{
  base:'https://api.modrinth.com/v2',
  page:p=>`https://modrinth.com/mod/${encodeURIComponent(p.slug||p.id)}`,
  info:p=>({src:'modrinth',id:p.id||p.project_id,slug:p.slug,title:p.title,icon:p.icon_url||'',cs:p.client_side||'',ss:p.server_side||'',up:p.updated||p.date_modified||''}),
- async search(q,n=8){const r=await j(`${this.base}/search?query=${encodeURIComponent(q)}&limit=${n}&facets=${enc([['project_type:mod'],['categories:forge','categories:neoforge']])}`);return r.hits.map(h=>Object.assign(this.info(h),{dl:h.downloads||0}))},
+ async search(q,n=8,cats=catsFor(S.sel.loader)){const r=await j(`${this.base}/search?query=${encodeURIComponent(q)}&limit=${n}&facets=${enc([['project_type:mod'],cats.map(c=>'categories:'+c)])}`);return r.hits.map(h=>Object.assign(this.info(h),{dl:h.downloads||0}))},
  async project(k){return this.info(await j(`${this.base}/project/${encodeURIComponent(k)}`))},
  async projects(ids){const out=[];for(let i=0;i<ids.length;i+=50){const r=await j(`${this.base}/projects?ids=${enc(ids.slice(i,i+50))}`).catch(()=>[]);out.push(...r.map(p=>this.info(p)))}return out},
- async versions(id){const raw=await j(`${this.base}/project/${encodeURIComponent(id)}/version?loaders=${enc(['forge','neoforge'])}&include_changelog=false`);
+ async versions(id){const raw=await j(`${this.base}/project/${encodeURIComponent(id)}/version?loaders=${enc(['forge','neoforge','fabric'])}&include_changelog=false`);
   return raw.map(v=>({id:v.id,n:v.version_number,t:v.version_type,g:v.game_versions||[],l:v.loaders||[],dt:v.date_published||'',f:(()=>{const fl=v.files||[];const x=fl.find(q=>q.primary)||fl[0];return x?{u:x.url,n:x.filename,s1:x.hashes?.sha1,s5:x.hashes?.sha512,z:x.size}:null})(),dep:(v.dependencies||[]).filter(x=>x.dependency_type==='required'||x.dependency_type==='incompatible').map(x=>({p:x.project_id,v:x.version_id,k:x.dependency_type}))}))},
  async versionOwners(vids){const r=await j(`${this.base}/versions?ids=${enc(vids)}`).catch(()=>[]);return Object.fromEntries(r.map(x=>[x.id,x.project_id]))},
  async versionFiles(hashes){const out={};for(let i=0;i<hashes.length;i+=500)Object.assign(out,await j(`${this.base}/version_files`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hashes:hashes.slice(i,i+500),algorithm:'sha1'})}));return out},
@@ -373,7 +377,7 @@ SRC.local={page:()=>null};
 const src=m=>SRC[m?.src||'modrinth']||SRC.modrinth;
 const isLocal=id=>String(id).startsWith('local:');
 let LOCAL=LS.get('mcc:local',{});const saveLocal=()=>LS.set('mcc:local',LOCAL);
-for(const [id,e] of Object.entries(LOCAL))if(!proj[id])proj[id]={src:'local',id,slug:id.slice(6),title:e.title,icon:''};
+
 /* バージョン範囲 [1.20.1,1.21) などの判定 */
 function cmpV(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
 function inRange(v,r){r=String(r||'').replace(/\s/g,'');if(!r||r==='*')return true;const parts=r.match(/[\[(][^\])]*[\])]/g);if(!parts)return cmpV(v,r)===0;
@@ -383,19 +387,21 @@ function inRange(v,r){r=String(r||'').replace(/\s/g,'');if(!r||r==='*')return tr
 
 /* ===== 状態 ===== */
 const S={mods:LS.get('mcc:mods',[]),sel:Object.assign({mc:'1.20.1',loader:'forge',nf:true,beta:true},LS.get('mcc:sel',{})),shared:false};
+if(!LOADERS.includes(S.sel.loader))S.sel.loader='forge';
 const proj={};const vers={};const err={};
 let order={};let reqBy=new Map();let autoIds=[];let busy=0;
 for(const m of S.mods)proj[m.id]=m;
+for(const [id,e] of Object.entries(LOCAL))if(!proj[id])proj[id]={src:'local',id,slug:id.slice(6),title:e.title,icon:''};
 const save=()=>{LS.set('mcc:sel',S.sel);if(!S.shared)LS.set('mcc:mods',S.mods.map(m=>({src:m.src||'modrinth',id:m.id,slug:m.slug,title:m.title,icon:m.icon,guess:m.guess,pr:m.pr||3})))};
 
 async function loadVersions(id,force){
- if(isLocal(id)){const e=LOCAL[id];if(!e)throw new Error('このブラウザにjarの情報が無い（modsフォルダをもう一度読み込んで）');vers[id]=[e.ver];delete err[id];return vers[id]}
+ if(isLocal(id)){const e=LOCAL[id];if(!e)throw new Error('このブラウザにjarの情報が無い（modsフォルダをもう一度読み込んで）');vers[id]=Array.isArray(e.vers)&&e.vers.length?e.vers:[e.ver];delete err[id];return vers[id]}
  if(vers[id]&&!force)return vers[id];
- const c=LS.get('mcc:v2:'+id);
+ const c=LS.get('mcc:v3:'+id);
  if(c&&!force&&Date.now()-c.t<432e5){vers[id]=c.d;return c.d}
  const d=await src(proj[id]).versions(id);
  d.sort((a,b)=>b.dt.localeCompare(a.dt));
- vers[id]=d;delete err[id];LS.set('mcc:v2:'+id,{t:Date.now(),d});LS.del('mcc:v:'+id);return d}
+ vers[id]=d;delete err[id];LS.set('mcc:v3:'+id,{t:Date.now(),d});LS.del('mcc:v2:'+id);LS.del('mcc:v:'+id);return d}
 async function loadProjects(ids){const need=[...new Set(ids)].filter(i=>!isLocal(i)&&(!proj[i]||proj[i].up===undefined));if(!need.length)return;for(const p of await SRC.modrinth.projects(need))proj[p.id]=p}
 
 /* ===== マイリスト ===== */
@@ -422,7 +428,8 @@ function importLists(txt){const o=JSON.parse(txt);const arr=Array.isArray(o.list
  if(o.locals&&typeof o.locals==='object')for(const [id,e] of Object.entries(o.locals).slice(0,300)){
   if(!/^local:[\w.-]{1,64}$/.test(id)||!e||!e.ver||!Array.isArray(e.ver.g))continue;const str=(x,n=120)=>String(x??'').slice(0,n);
   LOCAL[id]={title:str(e.title),range:str(e.range,60),est:!!e.est,udeps:(Array.isArray(e.udeps)?e.udeps:[]).slice(0,30).map(x=>str(x,64)),
-   ver:{id:str(e.ver.id,80),n:str(e.ver.n,60),t:'release',g:e.ver.g.slice(0,200).map(x=>str(x,20)),l:(e.ver.l||[]).filter(x=>x==='forge'||x==='neoforge'),dt:'',dep:(e.ver.dep||[]).slice(0,50).filter(d=>d&&typeof d.p==='string').map(d=>({p:str(d.p,80),k:'required'}))}};
+   ver:{id:str(e.ver.id,80),n:str(e.ver.n,60),t:'release',g:e.ver.g.slice(0,200).map(x=>str(x,20)),l:(e.ver.l||[]).filter(x=>x==='forge'||x==='neoforge'||x==='fabric'),dt:'',dep:(e.ver.dep||[]).slice(0,50).filter(d=>d&&typeof d.p==='string').map(d=>({p:str(d.p,80),k:'required'}))}};
+  if(Array.isArray(e.vers))LOCAL[id].vers=e.vers.slice(0,4).filter(x=>x&&Array.isArray(x.g)).map(x=>({id:str(x.id,80),n:str(x.n,60),t:'release',g:x.g.slice(0,200).map(y=>str(y,20)),l:(x.l||[]).filter(y=>y==='forge'||y==='neoforge'||y==='fabric'),dt:'',dep:(x.dep||[]).slice(0,50).filter(d=>d&&typeof d.p==='string').map(d=>({p:str(d.p,80),k:'required'}))}));
   proj[id]={src:'local',id,slug:id.slice(6),title:LOCAL[id].title,icon:''}}
  saveLocal();
  for(const l of arr.slice(0,100)){if(!l||!Array.isArray(l.mods))continue;
@@ -450,6 +457,7 @@ const fileName=s=>`mod-lists_${s.replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)}_${
 
 /* ===== 判定 ===== */
 function okL(l,mc){const L=S.sel.loader,f=l.includes('forge'),n=l.includes('neoforge');
+ if(L==='fabric')return l.includes('fabric');
  if(L==='forge')return f;if(L==='neoforge')return n||(S.sel.nf&&mc==='1.20.1'&&f);return f||n}
 const okT=v=>S.sel.beta||v.t==='release';
 function pick(id,mc){const vs=vers[id];if(!vs)return null;const c=vs.filter(v=>v.g.includes(mc)&&okL(v.l,mc)&&okT(v));return c.find(v=>v.t==='release')||c[0]||null}
@@ -505,11 +513,11 @@ function rowHTML(id,isDep){
 
 function render(){renderLists();$('#c-lists').textContent=lists.length;
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.sel.loader));
- $('#nf').checked=S.sel.nf;$('#beta').checked=S.sel.beta;$('#mc').value=S.sel.mc;$('#shb').hidden=!S.shared;
+ $('#nf').checked=S.sel.nf;$('#nf').disabled=S.sel.loader!=='neoforge';$('#nf').closest('label').style.opacity=S.sel.loader==='neoforge'?'':'.5';$('#beta').checked=S.sel.beta;$('#mc').value=S.sel.mc;$('#shb').hidden=!S.shared;
  const man=S.mods.map(m=>m.id);const mc=S.sel.mc;
  EM=new Map();rowIdx=0;
  const okN=man.filter(i=>effOK(i,mc)).length;const dOk=autoIds.filter(i=>effOK(i,mc)).length;
- const L={forge:'Forge',neoforge:'NeoForge',both:'Forge/NeoForge'}[S.sel.loader];
+ const L=LN[S.sel.loader];
  const loading=man.some(i=>!vers[i]&&!err[i]);
  $('#head').textContent=man.length?`${mc} / ${L}：${loading?'調べています…':`${okN} / ${man.length} 対応`}`:'modを追加してね';
  $('#sum').innerHTML=man.length?`${okN}/${man.length}${autoIds.length?` ・ 前提 ${dOk}/${autoIds.length}`:''}${busy?PX+'取得中':''}`:'';
@@ -553,7 +561,7 @@ function shareURL(){if(S.mods.some(m=>isLocal(m.id)))setTimeout(()=>msg('ロー�
 async function loadShared(){
  const h=new URLSearchParams(location.hash.slice(1));const ent=(h.get('mods')||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,200).map(s=>s.split(':'));const list=ent.map(e=>e[0]);const prm=Object.fromEntries(ent.map(e=>[e[0],PR(e[1])]));
  if(!list.length)return false;
- if(h.get('mc'))S.sel.mc=h.get('mc');if(['forge','neoforge','both'].includes(h.get('loader')))S.sel.loader=h.get('loader');
+ if(h.get('mc'))S.sel.mc=h.get('mc');if(LOADERS.includes(h.get('loader')))S.sel.loader=h.get('loader');
  S.shared=true;S.mods=[];render();msg('共有リンクの一覧を読み込み中…');
  const got=await SRC.modrinth.projects(list);const by=new Map(got.flatMap(p=>[[p.slug,p],[p.id,p]]));
  for(const k of list){let p=by.get(k);if(!p){try{p=(await resolveOne(k))?.p}catch{}}if(p&&!S.mods.some(m=>m.id===p.id)){proj[p.id]=p;S.mods.push(Object.assign({},p,{pr:prm[k]}))}}
@@ -609,7 +617,7 @@ $('#exp').addEventListener('click',()=>copy(S.mods.map(m=>(m.slug||m.id)+' '+(m.
 $('#share').addEventListener('click',()=>copy(shareURL(),'共有リンクをコピーした'));
 $('#keep').addEventListener('click',()=>{S.shared=false;save();history.replaceState(null,'',location.href.split('#')[0]);render();msg('自分の一覧として保存した')});
 $('#back').addEventListener('click',()=>{S.shared=false;S.mods=LS.get('mcc:mods',[]);for(const m of S.mods)proj[m.id]=m;history.replaceState(null,'',location.href.split('#')[0]);msg('');refresh()});
-$('#refresh').addEventListener('click',async()=>{if(busy)return;msg('Modrinthから再取得中…');for(const k of Object.keys(vers)){delete vers[k];LS.del('mcc:v2:'+k);LS.del('mcc:v:'+k)}for(const k of Object.keys(proj))if(proj[k].src!=='local')delete proj[k].up;await refresh();msg('再取得した')});
+$('#refresh').addEventListener('click',async()=>{if(busy)return;msg('Modrinthから再取得中…');for(const k of Object.keys(vers)){delete vers[k];LS.del('mcc:v3:'+k);LS.del('mcc:v2:'+k);LS.del('mcc:v:'+k)}for(const k of Object.keys(proj))if(proj[k].src!=='local')delete proj[k].up;await refresh();msg('再取得した')});
 $('#clr').addEventListener('click',()=>{if(S.mods.length)removeMods(S.mods.map(m=>m.id),`${S.mods.length}件を全部消した`)});
 
 $('#ml').addEventListener('click',e=>{
@@ -644,27 +652,46 @@ async function zipText(file,names){
  let e=-1;for(let i=tail-22;i>=0;i--)if(tb.getUint32(i,true)===0x06054b50){e=i;break}
  if(e<0)return null;
  const cdSize=tb.getUint32(e+12,true),cdOff=tb.getUint32(e+16,true);
- const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer());const dec=new TextDecoder();
+ const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer());const dec=new TextDecoder();const found=[];
  for(let p=0;p+46<=cd.byteLength;){
   if(cd.getUint32(p,true)!==0x02014b50)break;
   const meth=cd.getUint16(p+10,true),csz=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true);
   const name=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
-  if(names.includes(name)&&csz<2e6){
-   const lh=new DataView(await file.slice(lo,lo+30).arrayBuffer());const st=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);
-   const blob=file.slice(st,st+csz);let text=null;
-   if(meth===0)text=await blob.text();
-   else if(meth===8&&'DecompressionStream' in window)text=await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-   return text==null?null:{name,text}}
+  if(names.includes(name)&&csz<2e6)found.push({name,meth,csz,lo});
   p+=46+nl+xl+cl}
- return null}
-const CORE=new Set(['forge','neoforge','minecraft','fml','javafml','lowcodefml','mcp']);
+ found.sort((a,b)=>names.indexOf(a.name)-names.indexOf(b.name));const out=[];
+ for(const x of found){
+  const lh=new DataView(await file.slice(x.lo,x.lo+30).arrayBuffer());const st=x.lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+  const blob=file.slice(st,st+x.csz);let text=null;
+  if(x.meth===0)text=await blob.text();
+  else if(x.meth===8&&'DecompressionStream' in window)text=await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  if(text!=null)out.push({name:x.name,text})}
+ return out.length?out:null}
+const CORE=new Set(['forge','neoforge','minecraft','fml','javafml','lowcodefml','mcp','fabricloader','fabric-loader','java','quilt_loader']);
+/* Fabricのバージョン指定（">=1.20.1 <1.21"、"~1.20"、"1.20.x"、配列はOR）を判定 */
+function fabMatch(v,pred){
+ if(pred==null)return true;if(Array.isArray(pred))return !pred.length||pred.some(p=>fabMatch(v,p));
+ pred=String(pred).trim();if(!pred||pred==='*')return true;
+ return pred.split(/\s+/).every(c=>{const m=c.match(/^(>=|<=|>|<|=|~|\^)?(.+)$/);if(!m)return true;const op=m[1]||'',t=m[2];
+  if(/(^|\.)[xX*](\.|$)/.test(t)){const pre=t.split('.').filter(p=>!/^[xX*]$/.test(p)),vp=String(v).split('.');return pre.every((p,i)=>vp[i]===p)}
+  const d=cmpV(v,t),tp=t.split('.');
+  switch(op){case '>=':return d>=0;case '<=':return d<=0;case '>':return d>0;case '<':return d<0;
+   case '~':return d>=0&&cmpV(v,tp[0]+'.'+((+tp[1]||0)+1))<0;
+   case '^':return d>=0&&cmpV(v,String((+tp[0]||0)+1))<0;
+   default:return d===0}})}
+const fabPredText=p=>Array.isArray(p)?p.map(String).join(' または '):String(p??'');
 function parseToml(t){t=t.replace(/"""[\s\S]*?"""/g,'""').replace(/'''[\s\S]*?'''/g,"''");const secs=[];let cur={name:'',kv:{}};secs.push(cur);
  for(let ln of t.split(/\r?\n/)){ln=ln.trim();if(!ln||ln[0]==='#')continue;let m=ln.match(/^\[\[?\s*([^\]]+?)\s*\]\]?/);
   if(m){cur={name:m[1].replace(/["']/g,''),kv:{}};secs.push(cur);continue}
   m=ln.match(/^([\w.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))/);if(m)cur.kv[m[1]]=m[2]??m[3]??m[4]}
  return secs}
-async function jarMeta(f){try{const r=await zipText(f,['META-INF/neoforge.mods.toml','META-INF/mods.toml','fabric.mod.json']);if(!r)return null;
- if(r.name==='fabric.mod.json'){const o=JSON.parse(r.text);return {id:String(o.id||''),name:String(o.name||o.id||''),fabric:true}}
+function parseDesc(r){try{
+ if(r.name==='fabric.mod.json'){let o;try{o=JSON.parse(r.text)}catch{o=JSON.parse(r.text.replace(/^\s*\/\/.*$/gm,''))}
+  if(!o||typeof o!=='object'||!o.id)return null;
+  const dep=o.depends&&typeof o.depends==='object'?o.depends:{};
+  const ver=typeof o.version==='string'&&!o.version.includes('${')?o.version:'';
+  return {id:String(o.id),name:String(o.name||o.id),ver,loader:'fabric',mcPred:dep.minecraft??null,mcRange:dep.minecraft!=null?fabPredText(dep.minecraft):'',
+   deps:Object.keys(dep).filter(k=>!CORE.has(k)).map(k=>k==='fabric'?'fabric-api':k)}}
  const secs=parseToml(r.text);const md=secs.find(x=>x.name==='mods');if(!md||!md.kv.modId)return null;
  const id=md.kv.modId;const deps=secs.filter(x=>x.name==='dependencies.'+id).map(x=>x.kv);
  const req=d=>d.type?String(d.type).toLowerCase()==='required':String(d.mandatory)!=='false';
@@ -672,6 +699,9 @@ async function jarMeta(f){try{const r=await zipText(f,['META-INF/neoforge.mods.t
  const loader=r.name.includes('neoforge')||deps.some(d=>d.modId==='neoforge')?'neoforge':'forge';
  const ver=md.kv.version&&!md.kv.version.includes('${')?md.kv.version:'';
  return {id,name:md.kv.displayName||id,ver,mcRange:mcd?.versionRange||'',loader,deps:deps.filter(d=>req(d)&&d.modId&&!CORE.has(d.modId)).map(d=>d.modId)}}catch{return null}}
+async function jarMeta(f){const rs=await zipText(f,['META-INF/neoforge.mods.toml','META-INF/mods.toml','fabric.mod.json']).catch(()=>null);if(!rs)return null;
+ const vs=[];for(const r of rs){const m=parseDesc(r);if(m&&!vs.some(x=>x.loader===m.loader))vs.push(m)}
+ if(!vs.length)return null;const m=Object.assign({},vs[0]);m.loaders=[...new Set(vs.map(v=>v.loader))];m.variants=vs;return m}
 const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 
 async function scanFiles(files){
@@ -686,34 +716,40 @@ async function scanFiles(files){
  for(const it of items){const v=vmap[it.hash];if(v)it.ver={vid:v.id,vn:v.version_number,pid:v.project_id,g:v.game_versions||[],l:v.loaders||[],deps:(v.dependencies||[]).filter(d=>d.dependency_type==='required').map(d=>d.project_id).filter(Boolean)}}
  await loadProjects([...new Set(items.filter(i=>i.ver).map(i=>i.ver.pid))]);
  for(const it of items.filter(i=>!i.ver)){it.meta=await jarMeta(it.f);
-  const base=it.file.replace(/\.jar$/i,'').replace(/[-_+]?(mc|forge|neoforge)?[-_+]?\d[\w.+-]*$/i,'');
+  const base=it.file.replace(/\.jar$/i,'').replace(/[-_+]?(mc|forge|neoforge|fabric|quilt)?[-_+]?\d[\w.+-]*$/i,'');
   if(it.meta&&CORE.has(it.meta.id)){it.core=true;continue}
-  if(it.meta?.fabric)continue;
   const keys=new Set([it.meta?.id,it.meta?.name,base].map(norm).filter(k=>k.length>=3));
   const q=it.meta?.name||it.meta?.id||base;
-  if(q&&keys.size){try{const h=await SRC.modrinth.search(q,5);const hit=h.find(x=>keys.has(norm(x.slug))||keys.has(norm(x.title)));if(hit){delete hit.dl;it.guess=hit;proj[hit.id]=proj[hit.id]||hit}}catch{}}
+  if(q&&keys.size){try{const h=await SRC.modrinth.search(q,5,['forge','neoforge','fabric']);const hit=h.find(x=>keys.has(norm(x.slug))||keys.has(norm(x.title)));if(hit){delete hit.dl;it.guess=hit;proj[hit.id]=proj[hit.id]||hit}}catch{}}
   if(!it.guess&&it.meta?.id)it.localId='local:'+it.meta.id}
  const depOf=new Set(items.flatMap(i=>i.ver?i.ver.deps:[]));
- await Promise.resolve();
  const seen=new Set();
+ // フォルダのMCバージョン/ローダー推定（Modrinthで特定できたjarとローカルmodから）
+ const gc={},lc={forge:0,neoforge:0,fabric:0};
+ for(const it of items){const ls=it.ver?it.ver.l:it.meta?.loaders||[];if(it.ver)for(const g of it.ver.g)gc[g]=(gc[g]||0)+1;for(const l of new Set(ls))if(l in lc)lc[l]++}
+ const mc=Object.keys(gc).filter(g=>g in order).sort((a,b)=>gc[b]-gc[a]||order[a]-order[b])[0]||null;
+ const fam=lc.fabric>lc.forge+lc.neoforge?'fabric':lc.forge+lc.neoforge?'forge':null;
+ const ld=fam==='fabric'?'fabric':fam?(lc.neoforge>lc.forge?'neoforge':'forge'):null;
+ const pickVar=it=>(fam&&it.meta?.variants?.find(v=>FAM[fam].includes(v.loader)))||it.meta;
  const byMod=new Map();for(const it of items){const k=it.meta?.id;if(k)byMod.set(k,it)}
  // ローカルmodの前提を解決（同じフォルダ → Modrinthのslug）
  for(const it of items.filter(i=>i.localId)){it.ldeps=[];it.udeps=[];
-  for(const d of it.meta.deps){const o=byMod.get(d);if(o&&(o.ver||o.guess||o.localId)){it.ldeps.push(o.ver?.pid||o.guess?.id||o.localId);continue}
+  for(const d of (pickVar(it)?.deps||[])){const o=byMod.get(d);if(o&&(o.ver||o.guess||o.localId)){it.ldeps.push(o.ver?.pid||o.guess?.id||o.localId);continue}
    try{const p=await SRC.modrinth.project(d);proj[p.id]=proj[p.id]||p;it.ldeps.push(p.id)}catch{it.udeps.push(d)}}}
  for(const it of items.filter(i=>i.localId))for(const p of it.ldeps)depOf.add(p);
  for(const it of items){it.pid=it.ver?.pid||it.guess?.id||it.localId||null;
   it.dup=it.pid&&seen.has(it.pid);if(it.pid)seen.add(it.pid);
   it.isDep=!!it.pid&&depOf.has(it.pid);
-  it.wrong=it.ver&&!it.ver.l.some(l=>l==='forge'||l==='neoforge');
+  it.checked=false}
+ for(const it of items){const ls=it.ver?it.ver.l:it.meta?.loaders||[];
+  it.wrong=!!fam&&ls.length>0&&!ls.some(l=>FAM[fam].includes(l));
   it.checked=!!it.pid&&!it.dup&&!it.isDep&&!it.wrong}
- // フォルダのMCバージョン/ローダー推定
- const gc={},lc={forge:0,neoforge:0};for(const it of items)if(it.ver){for(const g of it.ver.g)gc[g]=(gc[g]||0)+1;for(const l of it.ver.l)if(l in lc)lc[l]++}
- const mc=Object.keys(gc).filter(g=>g in order).sort((a,b)=>gc[b]-gc[a]||order[a]-order[b])[0]||null;
- const ld=lc.neoforge>lc.forge?'neoforge':lc.forge?'forge':null;
- for(const it of items.filter(i=>i.localId)){const m=it.meta;const rel=Object.keys(order);
-  const g=m.mcRange?rel.filter(v=>inRange(v,m.mcRange)):(mc?[mc]:[]);
-  it.local={title:m.name,range:m.mcRange,est:!m.mcRange,udeps:it.udeps,ver:{id:'local-'+(it.hash||'').slice(0,12),n:m.ver||it.file,t:'release',g,l:[m.loader],dt:'',dep:it.ldeps.map(p=>({p,k:'required'}))}};
+ for(const it of items.filter(i=>i.localId)){const m=pickVar(it);const rel=Object.keys(order);
+  const mkVer=v=>({id:'local-'+v.loader+'-'+(it.hash||'').slice(0,12),n:v.ver||it.file,t:'release',l:[v.loader],dt:'',
+   g:v.loader==='fabric'?(v.mcPred!=null?rel.filter(x=>fabMatch(x,v.mcPred)):(mc?[mc]:[])):(v.mcRange?rel.filter(x=>inRange(x,v.mcRange)):(mc?[mc]:[])),
+   dep:(v===m?it.ldeps:[]).map(p=>({p,k:'required'}))});
+  const others=(it.meta.variants||[]).filter(v=>v!==m);
+  it.local={title:m.name,range:m.mcRange,est:m.loader==='fabric'?m.mcPred==null:!m.mcRange,udeps:it.udeps,ver:mkVer(m),vers:[mkVer(m),...others.map(mkVer)]};
   proj[it.localId]={src:'local',id:it.localId,slug:m.id,title:m.name,icon:''}}
  if(mc){try{const hs=items.filter(i=>i.ver&&i.hash).map(i=>i.hash);const um=hs.length?await SRC.modrinth.updates(hs,[ld||'forge'],[mc]):{};
   for(const it of items){const u=it.ver&&um[it.hash];if(u&&u.id!==it.ver.vid)it.upd={id:u.id,n:u.version_number}}}catch{}}
@@ -722,9 +758,9 @@ async function scanFiles(files){
 function renderScan(){if(!scan)return;const it=scan.items;const sl=document.querySelector('.slist'),st=sl?sl.scrollTop:0;
  const ok=it.filter(i=>i.ver).length,gs=it.filter(i=>!i.ver&&i.guess).length,un=it.length-ok-gs;
  const sel=it.filter(i=>i.checked).length;
- const tag=i=>[i.upd?`<a class="tag up" href="https://modrinth.com/mod/${esc(proj[i.pid]?.slug||i.pid)}/version/${esc(i.upd.id)}" target="_blank" rel="noopener">更新あり → ${esc(i.upd.n)}</a>`:'',i.dup?'<span class="tag">重複</span>':'',i.isDep?'<span class="tag dep">前提</span>':'',i.wrong?'<span class="tag warn">Forge版じゃない</span>':'',!i.ver&&i.guess?'<span class="tag">名前一致（別ファイル）</span>':'',i.localId?`<span class="tag">ローカル${i.local?.range?' MC '+esc(i.local.range):'・MC範囲不明'}</span>`:'',i.core?'<span class="tag">ローダー本体</span>':'',!i.pid&&!i.core?(i.meta?.fabric?'<span class="tag warn">Fabric用</span>':'<span class="tag warn">mod情報なし</span>'):''].join('');
+ const tag=i=>[i.upd?`<a class="tag up" href="https://modrinth.com/mod/${esc(proj[i.pid]?.slug||i.pid)}/version/${esc(i.upd.id)}" target="_blank" rel="noopener">更新あり → ${esc(i.upd.n)}</a>`:'',i.dup?'<span class="tag">重複</span>':'',i.isDep?'<span class="tag dep">前提</span>':'',i.wrong?`<span class="tag warn">${esc(LN[scan.ld]||'')}用じゃない</span>`:'',!i.ver&&i.guess?'<span class="tag">名前一致（別ファイル）</span>':'',i.localId?`<span class="tag">ローカル${i.local?.range?' MC '+esc(i.local.range):'・MC範囲不明'}</span>`:'',i.core?'<span class="tag">ローダー本体</span>':'',!i.pid&&!i.core?'<span class="tag warn">mod情報なし</span>':''].join('');
  $('#sres').innerHTML=`<div class="sinfo"><b>${it.length}個のjar</b>${it.some(i=>i.upd)?`<span class="tag up">更新あり ${it.filter(i=>i.upd).length}</span>`:''}<span>特定 ${ok}</span><span>推測 ${gs}</span><span>不明 ${un}</span>
- ${scan.mc?`<span>このフォルダは <b>${esc(scan.mc)}${scan.ld?' / '+(scan.ld==='neoforge'?'NeoForge':'Forge'):''}</b> っぽい</span><button id="sapply">この設定にする</button>`:''}</div>
+ ${scan.mc?`<span>このフォルダは <b>${esc(scan.mc)}${scan.ld?' / '+LN[scan.ld]:''}</b> っぽい</span><button id="sapply">この設定にする</button>`:''}</div>
  <div class="sinfo"><label><input type="checkbox" id="sdep"${scan.skipDep?' checked':''}> 他のmodの前提として入っているものは外す</label><button id="sall">全部選ぶ</button><button id="snone">全部外す</button></div>
  <div class="slist">${it.map((i,k)=>{const p=i.pid?proj[i.pid]:null;return `<label class="si${i.checked?'':' off'}"><input type="checkbox" data-si="${k}"${i.checked?' checked':''}${i.pid?'':' disabled'}><span>${esc(p?p.title:(i.meta?.name||i.file))}${tag(i)}<small>${esc(i.file)}${!i.pid&&i.meta?.id?' ・ modId: '+esc(i.meta.id):''}</small></span><span></span></label>`}).join('')}</div>
  <div class="sdest"><span id="scnt">${sel}件を</span><select id="sto"><option value="cur">今の一覧</option><option value="new">新しいマイリスト</option>${lists.map(l=>`<option value="${esc(l.id)}">マイリスト「${esc(l.name)}」</option>`).join('')}</select>
@@ -745,7 +781,7 @@ $('#sres').addEventListener('change',e=>{if(!scan)return;
   const n=scan.items.filter(i=>i.checked).length;$('#scnt').textContent=n+'件を';$('#sgo').disabled=!n}});
 $('#sres').addEventListener('click',e=>{if(!scan)return;const id=e.target.id;
  if(id==='sall'||id==='snone'){for(const i of scan.items)if(i.pid)i.checked=id==='sall';renderScan()}
- else if(id==='sapply'){if(scan.mc)S.sel.mc=scan.mc;if(scan.ld)S.sel.loader=scan.ld;save();refresh();msg(`${scan.mc} / ${scan.ld==='neoforge'?'NeoForge':'Forge'} にした`)}
+ else if(id==='sapply'){if(scan.mc)S.sel.mc=scan.mc;if(scan.ld)S.sel.loader=scan.ld;save();refresh();msg(`${scan.mc||S.sel.mc} / ${LN[scan.ld]||LN[S.sel.loader]} にした`)}
  else if(id==='sgo')applyScan()});
 $('#dirin').addEventListener('change',e=>{scanFiles(e.target.files);e.target.value=''});
 $('#jarin').addEventListener('change',e=>{scanFiles(e.target.files);e.target.value=''});
@@ -776,7 +812,7 @@ $('#cb').addEventListener('change',e=>{S.sel.cb=e.target.value;save();render()})
 /* ===== 出力（ダウンロードリンク・.mrpack） ===== */
 let oside=LS.get('mcc:oside','all');
 const envOf=x=>['required','optional','unsupported'].includes(x)?x:'required';
-function outLoader(files){if(S.sel.loader!=='both')return S.sel.loader;return files.length&&files.every(f=>f.v.l.includes('neoforge'))?'neoforge':'forge'}
+function outLoader(files){if(S.sel.loader!=='both')return S.sel.loader;/* both: どちらかに決める */return files.length&&files.every(f=>f.v.l.includes('neoforge'))?'neoforge':'forge'}
 function outItems(){const mc=S.sel.mc;const ids=[...S.mods.map(m=>m.id),...autoIds];const files=[],skip=[];
  for(const id of ids){const p=proj[id]||{title:id};
   if(isLocal(id)){skip.push([id,'ローカルmod（jarを手動で入れて）']);continue}
@@ -789,8 +825,8 @@ function outItems(){const mc=S.sel.mc;const ids=[...S.mods.map(m=>m.id),...autoI
 function renderOut(){
  document.querySelectorAll('#oside button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===oside));
  const {files,skip}=outItems();const L=outLoader(files);const tot=files.reduce((a,x)=>a+(x.f.z||0),0);
- $('#oll').textContent=(L==='neoforge'?'NeoForge':'Forge')+' のバージョン';
- $('#oinfo').textContent=`${S.sel.mc} / ${L==='neoforge'?'NeoForge':'Forge'} ・ ${files.length}ファイル（${(tot/1048576).toFixed(1)} MB）`;
+ $('#oll').textContent=(L==='fabric'?'Fabric Loader':LN[L])+' のバージョン';
+ $('#oinfo').textContent=`${S.sel.mc} / ${LN[L]} ・ ${files.length}ファイル（${(tot/1048576).toFixed(1)} MB）`;
  $('#otab').innerHTML=files.length?`<thead><tr><th>mod</th><th>バージョン</th><th>ファイル</th><th>環境</th></tr></thead><tbody>${files.map(x=>`<tr><td>${esc(x.p.title)}</td><td>${esc(x.v.n)}</td><td><a href="${esc(x.f.u)}" target="_blank" rel="noopener">${esc(x.f.n)}</a> <small class="mu">${((x.f.z||0)/1048576).toFixed(1)}MB</small></td><td>${esc(sideOf(x.p)||'不明')}</td></tr>`).join('')}</tbody>`:'';
  $('#oskip').innerHTML=skip.length?`<p class="sec">入らないもの ${skip.length}</p><ul>${skip.map(([i,why])=>`<li>${esc(nm(i))} <small class="mu">（${esc(why)}）</small></li>`).join('')}</ul>`:'';
  $('#omr').disabled=$('#olinks').disabled=!files.length}
@@ -805,12 +841,12 @@ function makeZip(files,type){const te=new TextEncoder();const parts=[],cen=[];le
  const cs=cen.reduce((a,x)=>a+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type})}
 function buildMrpack(){const {files}=outItems();const L=outLoader(files);const lv=$('#olv').value.trim();
- if(!/^[\w.+-]{1,40}$/.test(lv)){$('#olv').focus();msg(`${L==='neoforge'?'NeoForge':'Forge'}のバージョンを入れてね（例: ${L==='neoforge'?'21.1.77':'47.4.0'}）`);return null}
+ if(!/^[\w.+-]{1,40}$/.test(lv)){$('#olv').focus();msg(`${L==='fabric'?'Fabric Loader':LN[L]}のバージョンを入れてね（例: ${{forge:'47.4.0',neoforge:'21.1.77',fabric:'0.16.14'}[L]}）`);return null}
  const name=($('#oname').value.trim()||'My Pack').slice(0,60);const used=new Set();
  const idx={formatVersion:1,game:'minecraft',versionId:'1.0.0',name,summary:'Mod対応チェッカーで作成',
   files:files.filter(x=>/^https:\/\//.test(x.f.u)).map(x=>{let fn=String(x.f.n).replace(/[\\/:*?"<>|]/g,'_').replace(/^\.+/,'');while(used.has(fn))fn='_'+fn;used.add(fn);
    return {path:'mods/'+fn,hashes:{sha1:x.f.s1,sha512:x.f.s5},env:{client:envOf(x.p.cs),server:envOf(x.p.ss)},downloads:[x.f.u],fileSize:x.f.z||0}}),
-  dependencies:{minecraft:S.sel.mc,[L]:lv}};
+  dependencies:{minecraft:S.sel.mc,[{forge:'forge',neoforge:'neoforge',fabric:'fabric-loader'}[L]]:lv}};
  return {name,blob:makeZip([{name:'modrinth.index.json',data:new TextEncoder().encode(JSON.stringify(idx,null,2))}],'application/x-modrinth-modpack+zip')}}
 $('#oside').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;oside=b.dataset.s;LS.set('mcc:oside',oside);renderOut()});
 $('#omr').addEventListener('click',()=>{const r=buildMrpack();if(!r)return;const fn=r.name.replace(/[\\/:*?"<>|\s]+/g,'_')+(oside==='server'?'_server':oside==='client'?'_client':'')+'.mrpack';

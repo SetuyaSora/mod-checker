@@ -1,7 +1,7 @@
 # PRODUCT.md — Mod対応チェッカー
 
 ## 誰のため
-Forge / NeoForge でmodを入れて遊ぶ人、友達とマルチサーバーを立てる人。
+Forge / NeoForge / Fabric でmodを入れて遊ぶ人、友達とマルチサーバーを立てる人。
 
 ## 解決すること
 「modAは1.20.1対応、modBは1.19.4まで」のような食い違いを、入れる前に一目で知る。
